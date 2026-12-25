@@ -1,0 +1,3114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>素描实验室 · Sketch Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f4f2; --paper2:#ebebe8; --mat:#ffffff; --ink:#1d1d1f; --ink2:#4c4d52;
+  --mute:#83848a; --line:#e0e0dc; --line2:#c4c4bf; --red:#ac3a28; --red2:#c65a45;
+  --dark:#1e1e20; --dark2:#262628; --dark3:#303032; --cream:#f2f2ef; --gold:#ac3a28; --green:#3f6b4f;
+  --serif:"Noto Serif SC","Songti SC",SimSun,serif;
+  --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+img,canvas{max-width:100%}
+html{scroll-behavior:smooth;scroll-padding-top:66px}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.65;background:var(--paper);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:clip}
+::selection{background:var(--red);color:#fff}
+button,select,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.wrap{max-width:1560px;margin:0 auto;padding-left:26px;padding-right:26px}
+h1,h2,h3{font-family:var(--serif)}
+.mono{font-family:var(--mono)}
+
+/* ================= header / HUD ================= */
+header{position:sticky;top:0;z-index:60;background:rgba(244,244,242,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--ink)}
+#scrollBar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--red);width:0}
+.nav{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}
+.brand{font-family:var(--serif);font-weight:900;font-size:18px;letter-spacing:.12em;text-decoration:none;white-space:nowrap}
+.brand i{font-style:normal;color:var(--red)}
+nav{display:flex;gap:1px;flex-wrap:wrap}
+nav a{text-decoration:none;font-size:13.5px;padding:6px 8px;min-height:34px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:var(--red);border-bottom-color:var(--red)}
+.hud{margin-left:auto;display:flex;align-items:center;gap:12px;border:1px solid var(--ink);background:var(--mat);padding:5px 12px 5px 6px}
+.hud .lv{background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:11px;padding:4px 8px;letter-spacing:.06em;white-space:nowrap}
+.hud .lv b{color:var(--red2);font-size:14px}
+.hud .xpwrap{width:128px}
+.hud .xplab{font-family:var(--mono);font-size:10.5px;color:var(--mute);display:flex;justify-content:space-between;line-height:1.2}
+.hud .xplab b{color:var(--red)}
+.xpbar{height:7px;background:var(--paper2);border:1px solid var(--line2);margin-top:2px}
+.xpbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-55deg,var(--red) 0 6px,var(--red2) 6px 12px);transition:width .5s}
+.hud .achn{font-family:var(--mono);font-size:11.5px;color:var(--mute);white-space:nowrap}
+.hud .achn b{color:var(--ink);font-size:15px}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,80px);z-index:90;
+  background:var(--ink);color:var(--cream);padding:11px 18px;font-size:14px;border:1px solid var(--ink);box-shadow:6px 6px 0 rgba(29,29,31,.25);
+  opacity:0;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast b{color:var(--red2)}
+
+/* ================= shared controls ================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);
+  padding:8px 16px;font-size:14px;text-decoration:none;min-height:40px;line-height:1.3}
+.btn:hover{background:var(--red);border-color:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fdf1ec}
+.btn.red:hover{background:var(--ink)}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
+.panel{background:var(--mat);border:1px solid var(--ink);padding:16px 18px;min-width:0}
+.panel>h3{font-size:17px;margin:0 0 10px;font-weight:900;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel>h3 small{font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.14em;color:var(--mute)}
+.panel p{font-size:13.5px;color:var(--ink2)}
+.ctrl{margin-bottom:12px}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:500;margin-bottom:2px}
+.ctrl label output{font-family:var(--mono);font-size:12px;color:var(--red);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);min-height:28px;margin:0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--ink)}
+.seg button{flex:1 1 auto;background:transparent;border:0;padding:7px 8px;font-size:13.5px;min-height:38px;color:inherit;line-height:1.3}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{background:rgba(172,58,40,.1)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tip{border-top:1px dashed var(--line2);padding-top:11px;margin-top:13px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.tip b{color:var(--red)}
+.check{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;min-height:34px;cursor:pointer;margin-right:14px}
+.check input{width:17px;height:17px;accent-color:var(--red);margin:0}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--mute);margin:7px 0 0;letter-spacing:.03em;line-height:1.6}
+select,input[type=search]{border:1px solid var(--ink);background:var(--mat);padding:7px 10px;font-size:13.5px;min-height:38px;color:var(--ink)}
+.tagchip{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;border:1px solid var(--line2);padding:2px 7px;color:var(--ink2)}
+.scoreflash{font-family:var(--serif);font-weight:900}
+.meter{height:9px;border:1px solid var(--line2);background:var(--paper2);display:flex;overflow:hidden}
+.meter i{display:block;height:100%;transition:width .35s}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.kv b{font-family:var(--mono);font-weight:600}
+.gamehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gamehead h3{font-size:17px;margin:0;font-weight:900}
+.gamehead .badge{background:var(--red);color:#fdf1ec;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;padding:3px 8px}
+.gamehead .best{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.gamehead .best b{color:var(--red);font-size:15px}
+.result{font-size:13.5px;line-height:1.7;color:var(--ink2)}
+.result:empty{display:none}
+.result .big{font-family:var(--serif);font-size:34px;font-weight:900;color:var(--ink);line-height:1.1}
+.result .big small{font-size:14px;color:var(--mute)}
+.result b{color:var(--red)}
+
+/* ================= hero workbench ================= */
+.hero{display:grid;grid-template-columns:356px minmax(0,1fr) 348px;gap:16px;padding-top:18px;align-items:stretch}
+.hero-left{display:flex;flex-direction:column;border:1px solid var(--ink);background:var(--mat)}
+.hero-meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--mute);display:flex;justify-content:space-between;gap:10px;
+  padding:10px 18px;border-bottom:1px solid var(--line)}
+.hero-meta b{color:var(--red)}
+.hero-title{padding:18px 18px 6px}
+h1{font-weight:900;font-size:76px;line-height:1;margin:0;letter-spacing:.02em}
+h1 .thin{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;letter-spacing:.5em;margin-top:12px;color:var(--ink2)}
+h1 .thin em{font-style:normal;color:var(--red)}
+h1 .thin::after{content:"";flex:1;height:1px;background:var(--line2)}
+.lead{font-size:14px;color:var(--ink2);margin:14px 0 0;line-height:1.75}
+.lead b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);margin-top:16px}
+.stats div{padding:9px 10px 7px;text-align:center}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{font-family:var(--serif);font-size:25px;line-height:1.05;display:block;font-weight:900}
+.stats b i{font-style:normal;color:var(--red)}
+.stats span{font-size:10.5px;color:var(--mute);font-family:var(--mono);letter-spacing:.04em}
+.chaplist{display:flex;flex-direction:column;flex:1}
+.chaplist button{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--line);padding:8px 18px 8px 8px;min-height:58px;flex:1}
+.chaplist button:last-child{border-bottom:0}
+.chaplist button:hover{background:var(--paper)}
+.chaplist img{width:44px;height:44px;object-fit:cover;border:1px solid var(--line2);filter:grayscale(.3)}
+.chaplist button:hover img{filter:none}
+.chaplist .ct{font-family:var(--serif);font-weight:900;font-size:15.5px;line-height:1.3;display:block}
+.chaplist .cd{font-size:11.5px;color:var(--mute);line-height:1.4;display:block}
+.chaplist .cn{font-family:var(--mono);font-size:12px;color:var(--red);white-space:nowrap}
+
+.hero-fig{position:relative;border:1px solid var(--ink);background:#232325;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.hero-stage{position:relative;flex:1;min-height:480px;overflow:hidden}
+.hero-stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%}
+.hero-note{position:absolute;left:14px;top:14px;z-index:3;background:var(--red);color:#fdf1ec;font-family:var(--mono);
+  font-size:11px;letter-spacing:.12em;padding:6px 11px;transform:rotate(-1.5deg)}
+.hero-hintchip{position:absolute;right:14px;top:14px;z-index:3;background:rgba(30,30,32,.85);color:var(--cream);
+  font-family:var(--mono);font-size:11px;padding:6px 10px}
+.hot{position:absolute;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fdf1ec;
+  background:rgba(172,58,40,.92);color:#fff;font-family:var(--mono);font-size:13px;font-weight:600;display:grid;place-items:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.45);transition:transform .18s}
+.hot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(253,246,238,.75);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:.9}70%{transform:scale(1.15);opacity:0}100%{opacity:0}}
+.hot:hover{transform:scale(1.18)}
+.hot[aria-pressed=true]{background:var(--ink);transform:scale(1.22)}
+.hot.done{background:var(--green)}
+.hero-cap{background:var(--dark);color:var(--cream);padding:13px 18px 15px;display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center}
+.hero-cap .fno{font-family:var(--mono);color:var(--red2);font-size:11px;letter-spacing:.12em;white-space:nowrap}
+#hotText{font-size:13.5px;line-height:1.65;color:#c9c9c6;margin:0}
+#hotText b{color:var(--cream);font-family:var(--serif);font-size:16px}
+#hotProg{font-family:var(--mono);font-size:12px;color:#8e8e93;white-space:nowrap}
+#hotProg b{color:var(--red2);font-size:18px}
+
+.hero-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mini3d{border:1px solid var(--ink);background:var(--dark);color:var(--cream);overflow:hidden}
+.mini3d .mhead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #38383b;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em}
+.mini3d .mhead b{color:var(--red2)}
+#hero3d{width:100%;height:212px;display:block;touch-action:none;cursor:grab}
+#hero3d:active{cursor:grabbing}
+.mini3d .mfoot{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #38383b}
+.mini3d .mfoot button{background:none;border:0;color:#b9b9bc;font-size:12.5px;padding:8px 2px;min-height:36px}
+.mini3d .mfoot button+button{border-left:1px solid #38383b}
+.mini3d .mfoot button[aria-pressed=true]{background:var(--cream);color:var(--dark);font-weight:700}
+.taskcard{border:1px solid var(--ink);background:var(--mat);padding:14px 16px;position:relative;flex:1;display:flex;flex-direction:column}
+.taskcard::before{content:"";position:absolute;inset:5px;border:1px dashed var(--line2);pointer-events:none}
+.taskcard .thead{display:flex;justify-content:space-between;align-items:baseline;position:relative}
+.taskcard h3{margin:0;font-size:17px;font-weight:900}
+.taskcard .thead span{font-family:var(--mono);font-size:10.5px;color:var(--red);letter-spacing:.12em}
+#taskBody{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 2px}
+#taskBody .tsubj{font-family:var(--serif);font-weight:900;font-size:25px;line-height:1.25}
+#taskBody .tcons{font-size:13.5px;color:var(--ink2);margin-top:7px;line-height:1.7}
+#taskBody .tmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.taskcard .row{position:relative}
+.taskcard .row .btn{flex:1}
+@keyframes flipin{0%{transform:rotateX(72deg);opacity:0}100%{transform:none;opacity:1}}
+.flip{animation:flipin .45s cubic-bezier(.2,.8,.3,1)}
+
+/* lab index strip */
+.labindex{display:grid;grid-template-columns:repeat(8,1fr);border:1px solid var(--ink);background:var(--ink);margin-top:16px}
+.labindex a{color:var(--cream);text-decoration:none;padding:12px 14px 13px;min-width:0}
+.labindex a+a{border-left:1px solid #38383b}
+.labindex a:hover{background:var(--red)}
+.labindex .ln{font-family:var(--mono);font-size:10.5px;color:var(--red2);letter-spacing:.1em;display:block}
+.labindex a:hover .ln{color:#f0c9bd}
+.labindex .lt{font-family:var(--serif);font-weight:900;font-size:16.5px;display:block;line-height:1.35;margin-top:2px}
+.labindex .ld{font-size:11px;color:#a3a3a6;display:block;line-height:1.45;margin-top:2px}
+.labindex a:hover .ld{color:#f3dcd4}
+
+/* ================= sections ================= */
+section.lab{padding-top:34px;padding-bottom:38px}
+.sec-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:16px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.sec-no{font-family:var(--mono);font-size:12px;color:#fdf1ec;background:var(--red);letter-spacing:.1em;padding:4px 10px;white-space:nowrap;align-self:center}
+.sec-head h2{font-weight:900;font-size:36px;line-height:1.1;margin:0;white-space:nowrap}
+.sec-head h2 small{font-size:12px;font-weight:400;font-family:var(--mono);letter-spacing:.24em;color:var(--mute);margin-left:12px}
+.sec-head .sub{color:var(--ink2);margin:0;font-size:13.5px;flex:1 1 340px;max-width:820px;line-height:1.7}
+.sec-head .sec-xp{font-family:var(--mono);font-size:11.5px;color:var(--mute);white-space:nowrap}
+.sec-head .sec-xp b{color:var(--red)}
+canvas.stage{width:100%;height:auto;display:block;border:1px solid var(--ink);background:#e9e9e6;touch-action:none}
+.dark{background:var(--dark);color:var(--cream)}
+.dark .sec-head{border-bottom-color:var(--cream)}
+.dark .sec-head .sub{color:#b9b9bc}
+.dark canvas.stage{border-color:#454548;background:#242426}
+.dark .panel{background:var(--dark2);border-color:#454548}
+.dark .panel p,.dark .tip,.dark .result{color:#b9b9bc}
+.dark .tip{border-color:#38383b}
+.dark .seg{border-color:#5c5c60}
+.dark .seg button+button{border-color:#38383b}
+.dark .seg button[aria-pressed=true]{background:var(--cream);color:var(--dark)}
+.dark .btn{background:var(--cream);color:var(--dark);border-color:var(--cream)}
+.dark .btn:hover{background:var(--red2);border-color:var(--red2);color:#fff}
+.dark .btn.ghost{background:transparent;color:var(--cream);border-color:#5c5c60}
+.dark .btn.ghost:hover{border-color:var(--cream);background:transparent}
+.dark .btn.red{background:var(--red);border-color:var(--red);color:#fdf1ec}
+.dark .hint{color:#8e8e93}
+.dark .meter{background:var(--dark);border-color:#454548}
+.dark .kv{border-color:#38383b}
+.dark .tagchip{border-color:#5c5c60;color:#b9b9bc}
+.dark .result .big{color:var(--cream)}
+
+/* 3D lab */
+.grid3d{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,.78fr);gap:16px;align-items:stretch}
+.stagewrap{position:relative}
+.stagewrap .stagebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--dark2);border:1px solid #454548;border-top:0;padding:8px 12px}
+.toneread{display:flex;align-items:center;gap:10px;flex:1 1 260px;min-width:0}
+.toneread .lab{font-family:var(--mono);font-size:10.5px;color:#8e8e93;white-space:nowrap;letter-spacing:.08em}
+.toneread .meter{flex:1}
+.toneread .vals{font-family:var(--mono);font-size:11px;color:#b9b9bc;white-space:nowrap}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.presets button{background:var(--dark3);border:1px solid #454548;color:var(--cream);padding:8px 6px;font-size:12.5px;min-height:52px;line-height:1.35}
+.presets button small{display:block;font-family:var(--mono);font-size:10px;color:#8e8e93}
+.presets button:hover{border-color:var(--red2);color:#fff}
+.findlight{margin-top:16px;border:1px solid #454548;background:var(--dark2);display:grid;grid-template-columns:190px minmax(0,1fr) auto;gap:18px;align-items:center;padding:14px 18px}
+#targetC{width:190px;height:142px;border:1px solid #454548;background:#262628;display:block}
+.findlight h3{margin:0 0 5px;font-size:19px}
+.findlight p{margin:0;font-size:13.5px;color:#b9b9bc;line-height:1.7}
+.findlight .clue{color:var(--cream)}
+.findlight .clue b{color:var(--red2)}
+.findlight .acts{display:flex;flex-direction:column;gap:8px;min-width:150px}
+
+/* tones / analysis */
+.tonebar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--ink);height:104px}
+.tonebar button{border:0;padding:10px 12px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:1px;text-align:left;position:relative;min-width:0}
+.tonebar button+button{border-left:1px solid rgba(29,29,31,.3)}
+.tonebar .t-no{font-family:var(--mono);font-size:10.5px;opacity:.7}
+.tonebar .t-name{font-family:var(--serif);font-weight:900;font-size:20px;line-height:1.15}
+.tonebar .t-use{font-size:11px;opacity:.75}
+.tonebar button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--red);pointer-events:none}
+.tone-info{display:grid;grid-template-columns:minmax(0,1fr) 280px 230px;gap:22px;margin-top:12px;align-items:start;
+  background:var(--mat);border:1px solid var(--ink);border-top:0;padding:13px 18px 15px}
+.tone-info h3{font-size:21px;margin:0 0 4px;font-weight:900}
+.tone-info h3 small{font-family:var(--mono);font-size:11px;color:var(--red);margin-left:10px;font-weight:400}
+.tone-info p{margin:0;color:var(--ink2);font-size:13.5px;line-height:1.75}
+.gridtones{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.72fr) minmax(300px,.8fr);gap:16px;margin-top:16px;align-items:stretch}
+.compare{position:relative;border:1px solid var(--ink);background:#ededeb;overflow:hidden;touch-action:none;cursor:ew-resize;user-select:none}
+.compare img{width:100%;height:468px;object-fit:contain;display:block;pointer-events:none}
+.compare .top{position:absolute;inset:0}
+.compare .divider{position:absolute;top:0;bottom:0;width:2px;background:var(--red);left:50%;z-index:3}
+.compare .knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:3}
+.compare .tag{position:absolute;top:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;background:rgba(29,29,31,.87);color:var(--cream);padding:4px 9px;z-index:3}
+.compare .tag.l{left:10px}.compare .tag.r{right:10px}
+.cmpbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cmpbar .seg{flex:0 0 auto}
+.cmpbar .seg button{padding:6px 12px;min-height:36px}
+.thumbs{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.thumbs button{padding:0;border:1px solid var(--line2);background:var(--mat);width:52px;height:64px;overflow:hidden}
+.thumbs button[aria-pressed=true]{border:2px solid var(--red)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#sampleC{width:100%;height:252px;display:block;border:1px solid var(--ink);cursor:crosshair;background:#ededeb;touch-action:none}
+.sampleout{display:grid;grid-template-columns:64px 1fr;gap:12px;margin-top:11px;align-items:stretch}
+#sampleSw{border:1px solid var(--ink);min-height:64px;background:#888;position:relative}
+#sampleSw span{position:absolute;left:5px;bottom:3px;font-family:var(--mono);font-size:10px}
+#histoC{width:100%;height:86px;display:block;border:1px solid var(--line2);background:var(--paper);margin-top:11px}
+.gamestack{display:flex;flex-direction:column;gap:16px}
+.gamestack .panel{flex:1}
+.grayduel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:4px 0 10px}
+.graybox{height:84px;border:1px solid var(--ink);position:relative;display:grid;place-items:center}
+.graybox span{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;padding:2px 7px;background:rgba(250,247,239,.9);color:var(--ink)}
+.grayduel .vs{font-family:var(--serif);font-weight:900;color:var(--red);font-size:17px}
+.sortrow{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--ink);height:82px;margin:4px 0 8px}
+.sortrow button{border:0;position:relative;padding:0;cursor:grab;min-width:0}
+.sortrow button+button{border-left:1px solid rgba(29,29,31,.3)}
+.sortrow button.sel::after{content:"";position:absolute;inset:0;border:3px solid var(--red)}
+.sortrow button span{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;
+  background:rgba(250,247,239,.92);padding:1px 6px;color:var(--ink);white-space:nowrap}
+
+/* drawing pad */
+.griddraw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(308px,.72fr);gap:16px;align-items:stretch}
+.toolbar{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--ink);background:var(--mat);border-bottom:0}
+.toolbar .tgroup{display:flex;align-items:center;gap:6px;padding:7px 12px;flex-wrap:wrap}
+.toolbar .tgroup+.tgroup{border-left:1px solid var(--line)}
+.toolbar .tlab{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.toolbar .seg button{padding:6px 11px;min-height:36px}
+.padbox{position:relative;border:1px solid var(--ink);background:#fdfdfc;box-shadow:8px 8px 0 rgba(29,29,31,.1)}
+.padbox canvas{width:100%;height:auto;display:block;touch-action:none}
+#refImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none}
+#guideC{position:absolute;inset:0;pointer-events:none}
+#pad{position:relative;cursor:crosshair}
+.padfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.padstats{display:flex;gap:0;border:1px solid var(--ink);background:var(--mat);margin-left:auto}
+.padstats div{padding:5px 14px;text-align:center}
+.padstats div+div{border-left:1px solid var(--line)}
+.padstats b{font-family:var(--mono);font-size:16px;display:block;line-height:1.15}
+.padstats span{font-size:10px;color:var(--mute);font-family:var(--mono)}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
+.grades button{background:transparent;border:0;padding:7px 3px;font-family:var(--mono);font-size:13px;min-height:46px;line-height:1.25}
+.grades button small{display:block;font-family:var(--sans);font-size:10.5px;color:var(--mute)}
+.grades button:nth-child(3n+2),.grades button:nth-child(3n){border-left:1px solid var(--line)}
+.grades button:nth-child(n+4){border-top:1px solid var(--line)}
+.grades button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.grades button[aria-pressed=true] small{color:#b9b9bc}
+.timer{font-family:var(--mono);font-size:36px;line-height:1;font-weight:600}
+.timer.warn{color:var(--red)}
+.chalbox{border:1px solid var(--ink);background:var(--paper);padding:12px 14px;margin-top:13px}
+.refthumbs{display:flex;gap:6px;flex-wrap:wrap}
+.refthumbs button{width:46px;height:56px;padding:0;border:1px solid var(--line2);overflow:hidden;background:var(--mat)}
+.refthumbs button[aria-pressed=true]{border:2px solid var(--red)}
+.refthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* perspective + proportion */
+.gridpersp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,.8fr);gap:16px;align-items:stretch}
+.perspbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--ink);border-top:0;background:var(--mat);padding:8px 12px}
+.perspbar .seg button{padding:6px 13px;min-height:36px}
+#faceC{width:100%;height:300px;display:block;border:1px solid var(--ink);background:#f4f4f1}
+.ruler{border:1px solid var(--ink);background:var(--paper);padding:13px 15px}
+.rbar{height:20px;position:relative;margin:6px 0 2px}
+.rbar .fill{position:absolute;left:0;top:4px;height:12px;background:repeating-linear-gradient(-55deg,var(--ink) 0 5px,#3a3a3c 5px 10px)}
+.rbar.mine .fill{background:repeating-linear-gradient(-55deg,var(--red) 0 5px,var(--red2) 5px 10px)}
+.rbar .handle{position:absolute;top:-3px;width:20px;height:27px;margin-left:-10px;background:var(--mat);border:2px solid var(--red);
+  cursor:ew-resize;touch-action:none;display:grid;place-items:center;font-size:10px;color:var(--red);z-index:2}
+.rlab{font-family:var(--mono);font-size:10.5px;color:var(--mute);display:flex;justify-content:space-between}
+
+/* training bento: composition / pencils / speed */
+.gridtrain{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(300px,.82fr);gap:16px;align-items:stretch}
+#compoStage{position:relative;height:396px;border:1px solid var(--ink);overflow:hidden;touch-action:none;
+  background:linear-gradient(#ececea 0 68%,#cfcfca 68% 68.4%,#bdbdb8 68.4% 100%)}
+#compoStage .thirds{position:absolute;inset:0;pointer-events:none;z-index:6}
+#compoStage .thirds i{position:absolute;background:rgba(172,58,40,.55)}
+.citem{position:absolute;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;filter:drop-shadow(4px 7px 3px rgba(29,29,31,.28))}
+.citem:active{cursor:grabbing}
+.citem svg{width:100%;height:auto;display:block;pointer-events:none}
+.citem.sel{outline:2px dashed var(--red);outline-offset:3px}
+.citem .clab{position:absolute;left:50%;bottom:-21px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;
+  background:rgba(29,29,31,.85);color:var(--cream);padding:1px 7px;white-space:nowrap;pointer-events:none;opacity:0}
+.citem.sel .clab,.citem:hover .clab{opacity:1}
+.checklist{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.checklist li{padding:4px 0 4px 26px;position:relative;color:var(--ink2);border-bottom:1px dashed var(--line)}
+.checklist li:last-child{border-bottom:0}
+.checklist li::before{content:"—";position:absolute;left:4px;color:var(--mute);font-family:var(--mono)}
+.checklist li.ok::before{content:"✓";color:var(--green);font-weight:700}
+.checklist li.no::before{content:"✗";color:var(--red);font-weight:700}
+.pencilstrip{display:grid;grid-template-columns:repeat(9,1fr);border:1px solid var(--ink)}
+.pencilstrip button{border:0;padding:0;height:74px;position:relative;min-width:0}
+.pencilstrip button+button{border-left:1px solid rgba(29,29,31,.3)}
+.pencilstrip button span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;
+  font-weight:600;background:rgba(250,247,239,.92);padding:1px 5px;color:var(--ink)}
+.pencilstrip button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid var(--red)}
+#swatchC{width:100%;height:104px;display:block;border:1px solid var(--ink);background:#fdfdfc;margin-top:10px}
+.propbar{display:grid;grid-template-columns:52px 1fr 34px;gap:9px;align-items:center;font-size:12px;margin-top:6px}
+.propbar .meter{height:8px}
+.propbar b{font-family:var(--mono);font-size:11.5px;text-align:right}
+
+.speedgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.65fr);gap:16px;align-items:stretch}
+.speedstage{position:relative;border:1px solid var(--ink);background:#262628;overflow:hidden;min-height:440px}
+.speedstage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:filter .25s,transform .25s}
+.speedstage .sgrid{position:absolute;inset:0;pointer-events:none;display:none;
+  background:linear-gradient(to right,transparent calc(33.3% - 1px),rgba(198,90,69,.8) 33.3%,transparent calc(33.3% + 1px),transparent calc(66.6% - 1px),rgba(198,90,69,.8) 66.6%,transparent calc(66.6% + 1px)),
+             linear-gradient(to bottom,transparent calc(33.3% - 1px),rgba(198,90,69,.8) 33.3%,transparent calc(33.3% + 1px),transparent calc(66.6% - 1px),rgba(198,90,69,.8) 66.6%,transparent calc(66.6% + 1px))}
+.speedstage .scount{position:absolute;left:14px;top:12px;z-index:3;background:rgba(30,30,32,.88);color:var(--cream);
+  font-family:var(--mono);padding:7px 13px;font-size:26px;font-weight:600;line-height:1}
+.speedstage .scount.warn{color:var(--red2)}
+.speedstage .scount small{display:block;font-size:9.5px;letter-spacing:.14em;color:#8e8e93;margin-top:3px}
+.speedstage .sname{position:absolute;right:14px;top:12px;z-index:3;background:rgba(30,30,32,.88);color:var(--cream);font-family:var(--mono);font-size:11.5px;padding:7px 11px}
+#speedProg{position:absolute;left:0;bottom:0;height:6px;background:var(--red);width:100%;z-index:3;transition:width .25s linear}
+.speedstage .flash{position:absolute;inset:0;background:var(--red);opacity:0;pointer-events:none;z-index:4}
+.history{display:flex;gap:6px;flex-wrap:wrap;min-height:58px;align-content:flex-start}
+.history img{width:44px;height:56px;object-fit:cover;border:1px solid var(--line2)}
+.history .empty{font-size:12.5px;color:var(--mute)}
+
+/* ================= gallery ================= */
+#gallery{border-top:1px solid var(--ink)}
+.filters{display:flex;flex-wrap:wrap;border:1px solid var(--ink);background:var(--mat)}
+.filters button{background:none;border:0;padding:10px 17px;font-size:14.5px;min-height:46px;display:inline-flex;gap:7px;align-items:baseline}
+.filters button+button{border-left:1px solid var(--line)}
+.filters button i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.filters button[aria-pressed=true] i{color:var(--red2)}
+.gal-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:11px 0 14px}
+.gal-bar .count{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.gal-bar .count b{color:var(--red);font-size:17px}
+.gal-bar .spacer{flex:1}
+.gal-bar input[type=search]{width:190px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
+.grid.std{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid.large{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--mat);border:1px solid var(--line2);padding:7px 7px 0;display:flex;flex-direction:column;min-width:0;transition:border-color .18s,transform .18s}
+.card:hover{border-color:var(--ink);transform:translateY(-3px)}
+.card .im{background:#e9e9e6;height:196px;overflow:hidden;width:100%;padding:0;border:0;cursor:zoom-in;position:relative;display:block}
+.grid.std .card .im{height:288px}
+.grid.large .card .im{height:430px}
+.card .im img{width:100%;height:100%;object-fit:contain;display:block}
+.card .im .look{position:absolute;left:7px;bottom:7px;background:rgba(29,29,31,.87);color:var(--cream);font-size:10.5px;
+  font-family:var(--mono);padding:3px 8px;opacity:0;transition:opacity .18s}
+.card:hover .im .look{opacity:1}
+.card .cap{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:8px 2px 2px}
+.card .cap b{font-family:var(--serif);font-size:13.5px;font-weight:600;line-height:1.3}
+.card .cap span{font-family:var(--mono);font-size:10.5px;color:var(--mute);white-space:nowrap}
+.card .know{font-size:11px;color:var(--mute);padding:0 2px 7px;line-height:1.45}
+.card .know b{color:var(--red);font-weight:500}
+.card .acts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin:0 -7px}
+.card .acts button{background:none;border:0;font-size:12px;padding:7px 2px;min-height:34px;color:var(--ink2)}
+.card .acts button+button{border-left:1px solid var(--line)}
+.card .acts button:hover{background:var(--ink);color:var(--paper)}
+.galempty{grid-column:1/-1;border:1px dashed var(--line2);padding:36px;text-align:center;color:var(--mute)}
+
+/* ================= quiz + records ================= */
+#quiz{background:var(--paper2);border-top:1px solid var(--ink)}
+.gridquiz{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,.8fr);gap:16px;align-items:start}
+.quizbox{background:var(--mat);border:1px solid var(--ink);padding:20px 22px}
+.qmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qmodes button{text-align:left;background:var(--paper);border:1px solid var(--ink);padding:15px 16px;min-height:118px}
+.qmodes button:hover{background:var(--ink);color:var(--cream)}
+.qmodes .qm-n{font-family:var(--mono);font-size:10.5px;color:var(--red);letter-spacing:.12em}
+.qmodes b{font-family:var(--serif);font-size:20px;display:block;margin:4px 0 4px}
+.qmodes span{font-size:12.5px;color:var(--mute);line-height:1.6;display:block}
+.qmodes button:hover span{color:#b9b9bc}
+.q-progress{height:6px;background:var(--line);margin-bottom:16px}
+.q-progress i{display:block;height:100%;background:var(--red);transition:width .35s}
+.q-meta{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.q-meta .qtime{color:var(--red);font-size:18px;font-weight:600;letter-spacing:0}
+.q-meta .streak{color:var(--red)}
+.quizbox h3{font-size:25px;margin:12px 0 18px;font-weight:900;line-height:1.45}
+.qcat{font-family:var(--mono);font-size:10.5px;color:#fdf1ec;background:var(--ink);padding:3px 9px;letter-spacing:.1em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{text-align:left;background:transparent;border:1px solid var(--line2);padding:13px 16px;font-size:15px;display:flex;gap:11px;align-items:baseline;min-height:54px}
+.opts button .k{font-family:var(--mono);font-size:12px;color:var(--mute)}
+.opts button:hover:not(:disabled){border-color:var(--ink);background:var(--paper)}
+.opts button.right{background:var(--green);border-color:var(--green);color:#eef3ea}
+.opts button.right .k{color:#a8c4ae}
+.opts button.wrong{background:var(--red);border-color:var(--red);color:#fdf0ec}
+.opts button.wrong .k{color:#e8b3a6}
+.opts button:disabled{cursor:default}
+.feedback{margin-top:16px;padding:13px 16px;background:var(--paper);border:1px solid var(--line);font-size:14px;color:var(--ink2);line-height:1.75}
+.feedback b{color:var(--ink)}
+.q-foot{margin-top:16px;display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.score-big{font-family:var(--serif);font-size:82px;font-weight:900;line-height:1}
+.score-big small{font-size:.3em;color:var(--mute)}
+.review{margin-top:18px;border-top:1px solid var(--line);max-height:340px;overflow:auto}
+.review div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.review .ok{color:var(--green)}.review .no{color:var(--red)}
+.review p{margin:0;color:var(--ink2)}.review p b{color:var(--ink)}
+.board{border:1px solid var(--ink);background:var(--dark);color:var(--cream);padding:16px 18px}
+.board h3{margin:0 0 4px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
+.board h3 small{font-family:var(--mono);font-size:10px;color:#8e8e93;letter-spacing:.12em;font-weight:400}
+.board table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.board td{padding:7px 0;border-bottom:1px dashed #38383b;color:#b9b9bc}
+.board td:first-child{font-family:var(--mono);font-size:10.5px;color:#8e8e93;width:30px}
+.board td:last-child{text-align:right;font-family:var(--mono);color:var(--cream);white-space:nowrap}
+.board td:last-child b{color:var(--red2);font-size:17px}
+.board tr:last-child td{border-bottom:0}
+.achgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ach{border:1px solid var(--line2);background:var(--paper);padding:10px 8px 8px;text-align:center;opacity:.48;filter:grayscale(1)}
+.ach .ai{width:38px;height:38px;margin:0 auto 5px;border:1.5px solid var(--ink2);border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:16px;background:var(--mat)}
+.ach b{font-size:12px;display:block;line-height:1.3}
+.ach span{font-size:10px;color:var(--mute);display:block;line-height:1.4;margin-top:2px}
+.ach.got{opacity:1;filter:none;border-color:var(--ink);background:var(--mat)}
+.ach.got .ai{background:var(--red);border-color:var(--red);color:#fdf1ec}
+.method{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);background:var(--mat);margin-top:16px}
+.method>div{padding:16px 18px 18px;position:relative}
+.method>div+div{border-left:1px solid var(--line)}
+.method .no{font-family:var(--mono);color:var(--red);font-size:11.5px;letter-spacing:.14em}
+.method h3{font-size:20px;margin:5px 0 5px;font-weight:900}
+.method p{margin:0;font-size:13px;color:var(--ink2);line-height:1.7}
+.method .go{margin-top:10px;display:inline-block;font-size:12.5px;color:var(--red);text-decoration:none;border-bottom:1px solid var(--red)}
+footer{border-top:1px solid var(--ink);padding:20px 0 30px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+
+/* lightbox */
+#lightbox{position:fixed;inset:0;background:rgba(20,20,22,.97);z-index:80;display:none;flex-direction:column}
+#lightbox.open{display:flex}
+.lb-bar{display:flex;align-items:center;gap:12px;padding:12px 18px;color:var(--cream);font-family:var(--mono);font-size:12px;flex-wrap:wrap}
+.lb-bar .lb-title{font-family:var(--serif);font-size:17px}
+.lb-bar .spacer{flex:1}
+.lb-bar button{background:none;border:1px solid #5c5c60;color:var(--cream);padding:7px 13px;min-height:38px;font-size:13px}
+.lb-bar button[aria-pressed=true]{background:var(--cream);color:var(--dark)}
+.lb-bar button:hover{border-color:var(--cream)}
+.lb-bar input[type=range]{width:130px}
+.lb-stage{flex:1;display:grid;grid-template-columns:60px 1fr 60px;align-items:center;min-height:0;padding:0 8px 18px}
+.lb-imgwrap{position:relative;height:100%;display:grid;place-items:center;overflow:hidden;min-width:0}
+.lb-imgwrap img{max-width:100%;max-height:100%;object-fit:contain;background:var(--mat);padding:9px;transition:transform .2s}
+.lb-grid{position:absolute;inset:0;pointer-events:none;display:none;
+  background:linear-gradient(to right,transparent calc(33.3% - 1px),rgba(198,90,69,.85) 33.3%,transparent calc(33.3% + 1px),transparent calc(66.6% - 1px),rgba(198,90,69,.85) 66.6%,transparent calc(66.6% + 1px)),
+             linear-gradient(to bottom,transparent calc(33.3% - 1px),rgba(198,90,69,.85) 33.3%,transparent calc(33.3% + 1px),transparent calc(66.6% - 1px),rgba(198,90,69,.85) 66.6%,transparent calc(66.6% + 1px))}
+.lb-nav{background:none;border:1px solid #5c5c60;color:var(--cream);width:50px;height:64px;font-size:20px;justify-self:center;z-index:2}
+.lb-nav:hover{border-color:var(--cream)}
+
+@media(max-width:1280px){
+  .hero{grid-template-columns:320px minmax(0,1fr) 308px}
+  h1{font-size:66px}
+  .gridtones{grid-template-columns:minmax(0,1.15fr) minmax(270px,.8fr)}
+  .gamestack{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .labindex .ld{display:none}
+}
+@media(max-width:1020px){
+  .hero{grid-template-columns:1fr 1fr}
+  .hero-fig{grid-column:1/-1;order:-1}
+  .hero-stage{min-height:440px}
+  .grid3d,.griddraw,.gridpersp,.gridtrain,.speedgrid,.gridquiz{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .grid.std{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .labindex{grid-template-columns:repeat(4,1fr)}
+  .labindex a:nth-child(5){border-left:0}
+  .labindex a:nth-child(n+5){border-top:1px solid #38383b}
+  .tone-info{grid-template-columns:1fr 240px}
+  .tone-info .ctrl2{grid-column:1/-1}
+  .findlight{grid-template-columns:170px 1fr}
+  .findlight .acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  .hud .xpwrap{width:90px}
+  nav{display:none}
+}
+@media(max-width:680px){
+  .wrap{padding-left:14px;padding-right:14px}
+  .hero{grid-template-columns:1fr;padding-top:12px}
+  .hero-stage{min-height:380px}
+  h1{font-size:60px}
+  .hero-cap{grid-template-columns:1fr auto}
+  .hero-cap .fno{display:none}
+  .labindex{grid-template-columns:repeat(2,1fr)}
+  .labindex a{border-left:0}
+  .labindex a:nth-child(even){border-left:1px solid #38383b}
+  .labindex a:nth-child(n+3){border-top:1px solid #38383b}
+  section.lab{padding-top:26px;padding-bottom:28px}
+  .sec-head h2{font-size:28px;white-space:normal}
+  .sec-head h2 small{display:block;margin:3px 0 0}
+  .gridtones{grid-template-columns:1fr}
+  .gamestack{grid-template-columns:1fr}
+  .compare img{height:360px}
+  .tonebar{height:92px}
+  .tonebar .t-name{font-size:16px}
+  .tonebar .t-use{display:none}
+  .tone-info{grid-template-columns:1fr}
+  .grid,.grid.std{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grid.large{grid-template-columns:1fr}
+  .card .im{height:168px}
+  .opts,.qmodes{grid-template-columns:1fr}
+  .qmodes button{min-height:0}
+  .method{grid-template-columns:1fr 1fr}
+  .method>div:nth-child(3){border-left:0}
+  .method>div:nth-child(n+3){border-top:1px solid var(--line)}
+  .findlight{grid-template-columns:1fr}
+  #targetC{width:100%;height:170px}
+  #compoStage{height:330px}
+  .speedstage{min-height:340px}
+  .lb-stage{grid-template-columns:42px 1fr 42px;padding:0 2px 12px}
+  .lb-nav{width:38px}
+  .hud .achn{display:none}
+  .filters button{padding:9px 12px;font-size:13.5px;flex:1 1 30%;justify-content:center}
+  .achgrid{grid-template-columns:repeat(2,1fr)}
+  .score-big{font-size:62px}
+  .presets{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* ================= 2026-12 redesign: five steps, calmer spacing, one accent ================= */
+html{scroll-padding-top:84px}
+body{line-height:1.7}
+.wrap{max-width:1180px;padding-left:32px;padding-right:32px}
+header{border-bottom:1px solid var(--line)}
+.nav{min-height:60px;gap:20px}
+.brand{letter-spacing:.08em}
+nav a{padding:8px 11px;font-size:14px;border-bottom:0;border-radius:8px}
+nav a:hover,nav a.on{color:var(--red);background:rgba(172,58,40,.07);border-bottom-color:transparent}
+.hud{border:1px solid var(--line);border-radius:12px;background:var(--mat)}
+.hud .lv{border-radius:8px}
+.xpbar{border:0;border-radius:99px;overflow:hidden}
+.btn{border-radius:10px;padding:9px 18px}
+.panel{border:1px solid var(--line);border-radius:16px;padding:24px}
+.panel>h3{font-size:18px;margin-bottom:14px}
+.seg{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button+button{border-left:1px solid var(--line)}
+select,input[type=search]{border:1px solid var(--line2);border-radius:10px}
+.tagchip{border-radius:99px;padding:3px 10px}
+.meter{border:0;border-radius:99px}
+.chalbox{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:16px}
+.gamehead .badge{border-radius:99px}
+
+/* hero */
+.hero{grid-template-columns:minmax(400px,.94fr) 1.06fr;gap:48px;padding-top:56px;align-items:start}
+.hero-left{border:0;background:none;display:block}
+.hero-eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--red);margin:6px 0 14px}
+h1{font-size:88px}
+h1 .thin{font-size:21px;letter-spacing:.34em;margin-top:16px}
+.lead{font-size:15.5px;line-height:1.85;margin-top:20px;max-width:34em}
+.chaplist{margin-top:30px;border-top:1px solid var(--line)}
+.chaplist button{grid-template-columns:54px 1fr auto;gap:16px;padding:15px 8px;min-height:76px;border-bottom:1px solid var(--line);border-radius:0}
+.chaplist button:hover{background:var(--mat)}
+.chaplist img{width:54px;height:54px;border:1px solid var(--line);border-radius:10px;filter:none}
+.chaplist .ct{font-size:17px}
+.chaplist .cd{font-size:12.5px;margin-top:2px}
+.hero-fig{border:1px solid var(--line);border-radius:18px}
+.hero-stage{min-height:552px}
+.hero-note{border-radius:8px;transform:none}
+.hero-hintchip{border-radius:8px}
+.hero-cap{padding:18px 22px 20px}
+.hero-row{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;align-items:stretch}
+.mini3d{border:1px solid var(--line);border-radius:16px}
+#hero3d{height:238px}
+.taskcard{border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.taskcard::before{display:none}
+#taskBody{padding:16px 0}
+
+/* stages */
+.stage{padding:76px 0 84px;border-top:1px solid var(--line);margin-top:76px}
+.stage-head{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.stage-no{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;color:var(--red);
+  border:1px solid rgba(172,58,40,.45);border-radius:99px;padding:6px 14px;white-space:nowrap;margin-bottom:8px}
+.stage-head h2{font-size:42px;font-weight:900;line-height:1.15;margin:0}
+.stage-head p{color:var(--ink2);margin:10px 0 0;font-size:15px;line-height:1.8;max-width:42em}
+.stage-head .btn{margin-left:auto;margin-bottom:6px}
+.lab-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin:60px 0 22px}
+.lab-head.first{margin-top:0}
+.lab-head h3{font-family:var(--serif);font-size:26px;font-weight:900;margin:0;white-space:nowrap}
+.lab-head p{color:var(--ink2);font-size:14px;line-height:1.75;margin:0;flex:1 1 400px;max-width:46em}
+.lab-xp{font-family:var(--mono);font-size:11.5px;color:var(--mute);white-space:nowrap}
+.lab-xp b{color:var(--red)}
+section.lab{padding:76px 0 84px}
+.sec-head{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:30px}
+.sec-no{border-radius:99px;background:var(--ink);padding:6px 14px}
+.dark .sec-head{border-bottom-color:#38383b}
+
+/* grids: more air */
+.grid3d,.griddraw,.gridtones,.gridquiz{gap:24px}
+.gamestack{gap:24px}
+.tools-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.65fr);gap:24px;align-items:start}
+.portrait-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.kitlist{list-style:none;margin:0;padding:0}
+.kitlist li{display:flex;flex-direction:column;gap:1px;padding:11px 0;border-bottom:1px solid var(--line)}
+.kitlist li:last-child{border-bottom:0}
+.kitlist b{font-family:var(--serif);font-size:16px}
+.kitlist span{font-size:13px;color:var(--mute)}
+
+/* components softened */
+.darkblock{border-radius:18px;padding:28px}
+.dark .panel{border-color:#38383b}
+canvas.stage{border:1px solid var(--line);border-radius:14px}
+.dark canvas.stage{border-color:#38383b;border-radius:14px 14px 0 0}
+.stagebar{border-radius:0 0 14px 14px}
+.presets button{border-radius:10px}
+.findlight{border-radius:14px;margin-top:24px;padding:20px 22px;gap:22px}
+#targetC{border-radius:10px}
+.tonebar{height:124px;border:1px solid var(--line);border-radius:16px 16px 0 0;overflow:hidden}
+.tone-info{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:20px 24px 22px;gap:28px}
+.compare{border:1px solid var(--line);border-radius:16px}
+.thumbs button,.refthumbs button{border-radius:8px;overflow:hidden}
+#sampleC{border:1px solid var(--line);border-radius:12px}
+#sampleSw{border:1px solid var(--line);border-radius:10px}
+#histoC{border:1px solid var(--line);border-radius:10px}
+.graybox{border:1px solid var(--line2);border-radius:12px}
+.sortrow{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.toolbar{border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}
+.padbox{border:1px solid var(--line);border-radius:0 0 14px 14px;box-shadow:none;overflow:hidden}
+.padstats{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.grades{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.perspbar{border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:12px 14px}
+#perspC{border-radius:14px 14px 0 0}
+#faceC{border:1px solid var(--line);border-radius:12px}
+.ruler{border:1px solid var(--line);border-radius:12px}
+#compoStage{border:1px solid var(--line);border-radius:14px 14px 0 0;height:430px}
+#train .panel{border-radius:0 0 14px 14px}
+.pencilstrip{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.pencilstrip button{height:96px}
+#swatchC{border:1px solid var(--line);border-radius:12px;height:128px}
+.speedstage{border:1px solid var(--line);border-radius:16px;min-height:480px}
+.history img{border-radius:6px}
+.filters{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.filters button{padding:12px 20px}
+.gal-bar{margin:18px 0 22px}
+.grid{gap:20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:10px 10px 0}
+.card:hover{border-color:var(--line2)}
+.card .im{border-radius:8px}
+.card .acts{margin:0 -10px}
+.quizbox{border:1px solid var(--line);border-radius:16px;padding:28px}
+.qmodes button{border:1px solid var(--line);border-radius:14px}
+.opts button{border-radius:12px}
+.feedback{border-radius:12px}
+.board{border:0;border-radius:16px;padding:22px}
+.ach{border:1px solid var(--line);border-radius:12px}
+.method{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:0}
+.method>div{padding:22px 24px 24px}
+footer{padding:28px 0 36px;border-top:1px solid var(--line)}
+#toast{border-radius:12px;box-shadow:0 10px 30px rgba(29,29,31,.25)}
+
+@media(max-width:1080px){
+  .hero{grid-template-columns:1fr;gap:36px}
+  .hero-fig{order:0;grid-column:auto}
+  .hero-stage{min-height:460px}
+  .tools-grid,.portrait-grid{grid-template-columns:1fr}
+  .gridtones{grid-template-columns:1fr 1fr}
+}
+@media(max-width:820px){
+  .hero-row{grid-template-columns:1fr}
+  .stage-head h2{font-size:34px}
+  .stage-head .btn{margin-left:0}
+}
+@media(max-width:680px){
+  .wrap{padding-left:18px;padding-right:18px}
+  .hero{padding-top:32px}
+  h1{font-size:64px}
+  .hero-stage{min-height:380px}
+  .stage,section.lab{padding:52px 0 60px}
+  .stage{margin-top:52px}
+  .stage-head{margin-bottom:28px;gap:14px}
+  .lab-head{margin-top:44px}
+  .lab-head h3{font-size:22px;white-space:normal}
+  .darkblock{padding:16px;border-radius:14px}
+  .panel{padding:18px}
+  .gridtones{grid-template-columns:1fr}
+  #compoStage{height:340px}
+  .speedstage{min-height:360px}
+  .chaplist button{padding:12px 4px;min-height:68px}
+  .filters button{flex:1 1 42%}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="post2"><feComponentTransfer>
+    <feFuncR type="discrete" tableValues="0.12 0.92"/><feFuncG type="discrete" tableValues="0.12 0.92"/><feFuncB type="discrete" tableValues="0.12 0.92"/>
+  </feComponentTransfer></filter>
+  <filter id="post3"><feComponentTransfer>
+    <feFuncR type="discrete" tableValues="0.1 0.52 0.95"/><feFuncG type="discrete" tableValues="0.1 0.52 0.95"/><feFuncB type="discrete" tableValues="0.1 0.52 0.95"/>
+  </feComponentTransfer></filter>
+  <filter id="post5"><feComponentTransfer>
+    <feFuncR type="discrete" tableValues="0.08 0.32 0.55 0.78 0.97"/><feFuncG type="discrete" tableValues="0.08 0.32 0.55 0.78 0.97"/><feFuncB type="discrete" tableValues="0.08 0.32 0.55 0.78 0.97"/>
+  </feComponentTransfer></filter>
+</svg>
+
+<header><div class="wrap nav">
+  <a class="brand" href="#top">素描<i>·</i>实验室</a>
+  <nav id="mainNav">
+    <a href="#step1">① 工具</a><a href="#step2">② 几何体</a><a href="#step3">③ 静物</a><a href="#step4">④ 石膏</a><a href="#step5">⑤ 人像</a>
+    <a href="#speed">速写</a><a href="#gallery">图库 66</a><a href="#quiz">闯关</a>
+  </nav>
+  <div class="hud" title="做练习、打挑战都能涨经验">
+    <span class="lv">LV <b id="hudLv">1</b></span>
+    <div class="xpwrap">
+      <div class="xplab"><span id="hudTitle">握笔新手</span><span><b id="hudXp">0</b> XP</span></div>
+      <div class="xpbar"><i id="hudBar"></i></div>
+    </div>
+    <span class="achn">成就 <b id="hudAch">0</b>/12</span>
+  </div>
+</div><div id="scrollBar"></div></header>
+
+<main id="top">
+<div class="wrap">
+<div class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">素描学习路径 · 五步走</p>
+    <h1>素描<span class="thin">从工具到人像</span></h1>
+    <p class="lead">按画室的顺序来：先<b>认识工具</b>，再练<b>几何体</b>，然后<b>静物、石膏、人像</b>一步步往上。66 张课程素材全量保留，每一步都有能动手练、能打分的互动，做完右上角涨经验。</p>
+    <div class="chaplist" id="chapList"></div>
+  </div>
+  <figure class="hero-fig" style="margin:0">
+    <div class="hero-stage" id="heroStage">
+      <img src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="石膏头像素描范画，强光下明暗分明的胡须老人像">
+      <div class="hero-note">第四步 · 石膏像解剖</div>
+      <div class="hero-hintchip">点红点 · 找齐 5 个调子</div>
+    </div>
+    <figcaption class="hero-cap">
+      <span class="fno">FIG.01<br>石膏教学</span>
+      <p id="hotText"><b>这是第四步才会画的石膏像，先热个身。</b>它身上埋了五个点，分别是高光、交界线、灰面、暗面和背景。挨个点开，看每个调子在画面里到底干什么活。</p>
+      <span id="hotProg"><b>0</b> / 5</span>
+    </figcaption>
+  </figure>
+</div>
+<div class="hero-row">
+  <div class="taskcard">
+      <div class="thead"><h3>今日练习卡</h3><span>DRAW A CARD</span></div>
+      <div id="taskBody"></div>
+      <div class="row">
+        <button class="btn ghost" id="taskDraw" type="button">↻ 再抽一张</button>
+        <button class="btn red" id="taskGo" type="button">接下这张 →</button>
+      </div>
+    </div>
+  <div class="mini3d">
+      <div class="mhead"><span><b>●</b> 点云形体 · 可拖拽</span><span id="miniName">球体</span></div>
+      <canvas id="hero3d" width="640" height="424" aria-label="可拖拽旋转的点云形体"></canvas>
+      <div class="mfoot" id="miniSeg">
+        <button data-s="sphere" aria-pressed="true">球体</button>
+        <button data-s="cube" aria-pressed="false">立方体</button>
+        <button data-s="vase" aria-pressed="false">花瓶</button>
+        <button data-s="torus" aria-pressed="false">圆环</button>
+      </div>
+    </div>
+</div>
+</div>
+<section class="stage" id="step1"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">第一步</span>
+    <div><h2>认识工具</h2><p>先搞清每支笔能黑到什么程度、该用在哪一步。工具不熟，后面每一步都在跟笔较劲。</p></div>
+    <button class="btn ghost sm" type="button" data-goto-filter="pencils">本步素材 6 张 →</button></div>
+  <div class="lab-head first"><h3>铅笔图谱</h3><p>从 4H 到炭笔逐支摸过去：能黑到什么程度、颗粒多粗、该用在哪一步。</p><span class="lab-xp">挑战 <b>选对笔</b></span></div>
+  <div class="tools-grid">
+<div class="panel" id="tools">
+      <h3>铅笔图谱 <small>4H → 炭笔</small></h3>
+      <div class="pencilstrip" id="pencilStrip"></div>
+      <canvas id="swatchC" width="720" height="208" aria-label="这支笔的排线试色"></canvas>
+      <div style="display:flex;gap:14px;align-items:baseline;margin-top:10px;flex-wrap:wrap">
+        <span id="penName" style="font-family:var(--serif);font-weight:900;font-size:24px"></span>
+        <span id="penUse" class="tagchip"></span>
+      </div>
+      <p id="penDesc" style="margin:6px 0 4px"></p>
+      <div id="penProps"></div>
+      <div class="chalbox">
+        <div class="gamehead" style="margin-bottom:6px"><span class="badge">挑战</span><h3 style="font-size:16px">选对笔</h3><span class="best">连对 <b id="bestPen">0</b></span></div>
+        <p id="penQ" style="margin:0 0 9px;font-size:14px"></p>
+        <div class="row" id="penOpts"></div>
+        <p class="result" id="penResult" style="margin-top:8px"></p>
+      </div>
+    </div>
+<aside class="panel kit">
+      <h3>先备齐这几样 <small>TOOLKIT</small></h3>
+      <ul class="kitlist">
+        <li><b>铅笔</b><span>2H 起稿 · HB 衔接 · 4B 灰面 · 8B 暗面</span></li>
+        <li><b>炭笔</b><span>铺大关系、速写，黑得透气</span></li>
+        <li><b>橡皮</b><span>硬橡皮切角提亮，软橡皮擦大面</span></li>
+        <li><b>纸擦笔</b><span>揉开排线做过渡，别用手指</span></li>
+        <li><b>素描纸</b><span>带一点纹理，太光滑挂不住铅</span></li>
+      </ul>
+      <p class="tip">笔的软硬只记一条：<b>H 越大越硬越浅，B 越大越软越黑</b>。左边从 4H 摸到炭笔，每支都有试色和用途；摸完接下面的选笔题。</p>
+    </aside>
+  </div>
+</div></section>
+<section class="stage" id="step2"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">第二步</span>
+    <div><h2>几何体</h2><p>球、方、柱、锥是所有形体的字母。先在它们身上把光影和排线练明白，再去画真实的东西。</p></div>
+    <button class="btn ghost sm" type="button" data-goto-filter="basics">本步素材 8 张 →</button></div>
+  <div class="lab-head first"><h3>3D 形体光影</h3><p>六种几何形体、三种渲染、六种画室布光。拖画布转视角，拖滑块搬光源，读数条实时告诉你亮灰暗各占多少。</p><span class="lab-xp">挑战 <b>找光</b> · 最高 +60 XP</span></div>
+  <div class="dark darkblock" id="lab3d">
+<div class="grid3d">
+    <div class="stagewrap">
+      <div id="targetOverlay" style="display:none;position:absolute;right:12px;top:12px;z-index:5;border:1px solid var(--red2);background:rgba(30,30,32,.92);padding:6px">
+        <img id="targetMini" alt="找光目标" style="width:168px;display:block">
+        <div style="font-family:var(--mono);font-size:10.5px;color:var(--red2);padding-top:5px;letter-spacing:.08em">TARGET · 把光调成这样</div>
+      </div>
+      <canvas class="stage" id="stage3d" width="1020" height="660" aria-label="3D 形体光影画布，可拖拽旋转"></canvas>
+      <div class="stagebar">
+        <div class="toneread"><span class="lab">明暗占比</span>
+          <div class="meter"><i id="mLight" style="background:#ececea"></i><i id="mMid" style="background:#8b8b8e"></i><i id="mDark" style="background:#333335"></i></div>
+          <span class="vals" id="toneVals"></span></div>
+        <label class="check" style="margin:0"><input type="checkbox" id="annoTgl" checked> 调子标注</label>
+        <label class="check" style="margin:0"><input type="checkbox" id="spinTgl"> 自转</label>
+        <button class="btn ghost sm" id="resetView" type="button">重置视角</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>光源控制台 <small>CONSOLE</small></h3>
+      <div class="ctrl"><label>形体</label>
+        <div class="seg" id="shapeSeg">
+          <button data-shape="sphere" aria-pressed="true">球</button>
+          <button data-shape="cube" aria-pressed="false">方</button>
+          <button data-shape="cylinder" aria-pressed="false">圆柱</button>
+          <button data-shape="cone" aria-pressed="false">圆锥</button>
+          <button data-shape="vase" aria-pressed="false">花瓶</button>
+          <button data-shape="torus" aria-pressed="false">圆环</button>
+        </div>
+      </div>
+      <div class="ctrl"><label>渲染方式</label>
+        <div class="seg" id="renderSeg">
+          <button data-r="real" aria-pressed="true">写实明暗</button>
+          <button data-r="tones" aria-pressed="false">五调子分区</button>
+          <button data-r="wire" aria-pressed="false">结构线框</button>
+        </div>
+      </div>
+      <div class="ctrl"><label>光源角度 <output id="lightOut">-45°</output></label>
+        <input id="lightA" type="range" min="-170" max="170" value="-45"></div>
+      <div class="ctrl"><label>光源高度 <output id="lightYOut">35°</output></label>
+        <input id="lightE" type="range" min="-10" max="80" value="35"></div>
+      <div class="ctrl"><label>光比 / 反差 <output id="intOut">70</output></label>
+        <input id="lightI" type="range" min="25" max="100" value="70"></div>
+      <div class="ctrl" style="margin-bottom:6px"><label>画室布光预设</label>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="animateBtn" type="button">▶ 光源绕行一周</button>
+        <button class="btn ghost" id="snap3d" type="button">存成参考图</button>
+      </div>
+      <p class="tip" id="lightTip"></p>
+    </div>
+  </div>
+<div class="findlight">
+    <canvas id="targetC" width="380" height="284" aria-label="找光挑战的目标光影"></canvas>
+    <div>
+      <div class="gamehead" style="margin-bottom:5px"><span class="badge">挑战</span><h3>找光：把光搬回原位</h3>
+        <span class="best">最佳 <b id="bestLight">—</b></span></div>
+      <p id="lightClue">左边是一颗球被某种光打中的样子，右边控制台的光已经被打乱。看高光的位置、交界线的走向和投影的方向，把<b style="color:var(--red2)">角度和高度</b>调回去，再交卷。形体建议先切回球体。</p>
+      <p class="result" id="lightResult" style="margin-top:8px"></p>
+    </div>
+    <div class="acts">
+      <button class="btn red" id="lightStart" type="button">开一局</button>
+      <button class="btn" id="lightSubmit" type="button" disabled>交卷评分</button>
+      <button class="btn ghost" id="lightHint" type="button" disabled>要个提示 −10分</button>
+    </div>
+  </div>
+  </div>
+  <div class="lab-head"><h3>排线画布</h3><p>四种工具、六支笔、六种底稿。先在球体和立方体底稿上把排线排匀，再交卷让画布数你的覆盖率和均匀度。</p><span class="lab-xp">挑战 <b>限时排线交卷</b> · 最高 +70 XP</span></div>
+  <div id="draw">
+<div class="griddraw">
+    <div>
+      <div class="toolbar">
+        <div class="tgroup"><span class="tlab">工具</span>
+          <div class="seg" id="toolSeg">
+            <button data-t="pencil" aria-pressed="true">铅笔</button>
+            <button data-t="hatch" aria-pressed="false">排线刷</button>
+            <button data-t="line" aria-pressed="false">拉直线</button>
+            <button data-t="blend" aria-pressed="false">纸擦笔</button>
+          </div></div>
+        <div class="tgroup"><span class="tlab">底稿</span>
+          <div class="seg" id="guideSeg">
+            <button data-g="sphere" aria-pressed="true">球体</button>
+            <button data-g="cube" aria-pressed="false">立方体</button>
+            <button data-g="still" aria-pressed="false">静物组</button>
+            <button data-g="head" aria-pressed="false">人头</button>
+            <button data-g="grid" aria-pressed="false">排线格</button>
+            <button data-g="none" aria-pressed="false">白纸</button>
+          </div></div>
+        <div class="tgroup"><label class="check" style="margin:0"><input type="checkbox" id="ninthsTgl"> 九宫格</label></div>
+      </div>
+      <div class="padbox">
+        <img id="refImg" alt="">
+        <canvas id="guideC" width="1080" height="740"></canvas>
+        <canvas id="pad" width="1080" height="740" aria-label="排线练习画布"></canvas>
+      </div>
+      <div class="padfoot">
+        <button class="btn ghost sm" id="undoBtn" type="button">↩ 撤销</button>
+        <button class="btn ghost sm" id="redoBtn" type="button">重做 ↪</button>
+        <button class="btn ghost sm" id="clearBtn" type="button">清空</button>
+        <button class="btn sm" id="saveBtn" type="button">下载练习图</button>
+        <div class="padstats">
+          <div><b id="stStrokes">0</b><span>笔数</span></div>
+          <div><b id="stCover">0%</b><span>落笔覆盖</span></div>
+          <div><b id="stDark">—</b><span>最深处</span></div>
+          <div><b id="stTime">0:00</b><span>本张用时</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>笔盒 <small>PENCILS</small></h3>
+      <div class="grades" id="grades">
+        <button data-a="0.2" data-g="1" aria-pressed="false">2H<small>硬 · 起稿</small></button>
+        <button data-a="0.42" data-g="1" aria-pressed="true">HB<small>中性</small></button>
+        <button data-a="0.66" data-g="2" aria-pressed="false">4B<small>软 · 灰面</small></button>
+        <button data-a="0.92" data-g="2" aria-pressed="false">8B<small>特软 · 暗面</small></button>
+        <button data-a="0.78" data-g="5" aria-pressed="false">炭笔<small>颗粒松动</small></button>
+        <button data-a="0" data-g="0" aria-pressed="false">橡皮<small>提亮留白</small></button>
+      </div>
+      <div class="ctrl" style="margin-top:11px"><label>笔触粗细 <output id="brushOut">3</output></label>
+        <input id="brush" type="range" min="1" max="22" value="3"></div>
+      <div class="ctrl"><label>下手力度 <output id="pressOut">100%</output></label>
+        <input id="press" type="range" min="25" max="160" value="100"></div>
+      <div class="ctrl"><label>排线刷 · 角度 / 间距 <output id="hatchOut">-35° · 7px</output></label>
+        <input id="hatchA" type="range" min="-90" max="90" value="-35">
+        <input id="hatchS" type="range" min="4" max="16" value="7"></div>
+
+      <div class="tip">
+        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:7px">垫一张范画在纸下 <span class="mono" style="font-weight:400;font-size:10.5px;color:var(--mute)">图库里点「临摹」也能送进来</span></label>
+        <div class="refthumbs" id="refThumbs"></div>
+        <div class="ctrl" style="margin:8px 0 0"><label>范画透明度 <output id="refOut">0%</output></label>
+          <input id="refOp" type="range" min="0" max="85" value="0"></div>
+      </div>
+
+      <div class="chalbox">
+        <div class="gamehead" style="margin-bottom:7px"><span class="badge">交卷</span><h3>限时排线挑战</h3><span class="best">最佳 <b id="bestHatch">—</b></span></div>
+        <div class="seg" id="chalSeg" style="margin-bottom:10px">
+          <button data-c="uniform" aria-pressed="true">均匀灰面</button>
+          <button data-c="gradient" aria-pressed="false">左浅右深渐变</button>
+          <button data-c="sphere" aria-pressed="false">球体五调子</button>
+        </div>
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <span class="timer" id="timerText">1:00</span>
+          <div class="row">
+            <button class="btn ghost sm" data-t="30" type="button">30 秒</button>
+            <button class="btn ghost sm" data-t="60" type="button">1 分钟</button>
+            <button class="btn ghost sm" data-t="180" type="button">3 分钟</button>
+          </div>
+        </div>
+        <p class="result" id="chalMsg" style="margin-top:9px">选好题目点时长就开表，时间到自动交卷。评分看三件事：铺满没有、匀不匀、关系对不对。</p>
+        <button class="btn red" id="chalSubmit" type="button" style="width:100%;margin-top:10px">现在交卷评分</button>
+      </div>
+    </div>
+  </div>
+  </div>
+</div></section>
+<section class="stage" id="step3"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">第三步</span>
+    <div><h2>素描静物</h2><p>把几何体换成陶罐、苹果和书：学构图、透视和质感，画一张完整的静物。</p></div>
+    <button class="btn ghost sm" type="button" data-goto-filter="still">本步素材 10 张 →</button></div>
+  <div class="lab-head first"><h3>摆构图</h3><p>动笔前先摆东西：把五件静物拖到顺眼为止，构图师会按五条规矩逐条点评。</p><span class="lab-xp">挑战 <b>摆构图</b></span></div>
+  <div id="train">
+<div>
+      <div id="compoStage" aria-label="可拖拽摆静物的构图台"><div class="thirds" id="thirds"></div></div>
+      <div class="perspbar">
+        <button class="btn red sm" id="compoCheck" type="button">请构图师点评</button>
+        <button class="btn ghost sm" id="compoScatter" type="button">随机打乱</button>
+        <button class="btn ghost sm" id="compoGood" type="button">看一种好摆法</button>
+        <label class="check" style="margin:0"><input type="checkbox" id="thirdsTgl" checked> 三分线</label>
+        <span style="flex:1"></span>
+        <span class="hint" style="margin:0">选中物件可调大小</span>
+        <input id="compoScale" type="range" min="65" max="145" value="100" style="width:120px" aria-label="选中物件大小">
+      </div>
+      <div class="panel" style="border-top:0;padding-top:11px">
+        <div class="gamehead" style="margin-bottom:2px"><h3 style="font-size:16px">构图点评</h3><span class="best">最佳 <b id="bestCompo">—</b></span></div>
+        <div id="compoOut"><p style="margin:4px 0 0">拖动陶罐、苹果、书、衬布和石膏球。摆完点上面那颗红按钮，五条规矩逐条过：主体位置、三角关系、疏密、留白、高低错落。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="lab-head"><h3>透视</h3><p>静物组摆在桌面上，透视决定它站不站得住。拖消失点看空间怎么变形，还能把消失点藏起来考你找。</p><span class="lab-xp">挑战 <b>找消失点</b></span></div>
+  <div id="persp">
+<div>
+      <canvas class="stage" id="perspC" width="1040" height="664" aria-label="透视画布，可拖动消失点"></canvas>
+      <div class="perspbar">
+        <div class="seg" id="perspSeg">
+          <button data-m="1" aria-pressed="true">一点透视 · 室内</button>
+          <button data-m="2" aria-pressed="false">两点透视 · 转角</button>
+        </div>
+        <label class="check" style="margin:0"><input type="checkbox" id="auxTgl" checked> 辅助线</label>
+        <label class="check" style="margin:0"><input type="checkbox" id="gridTgl" checked> 方格纸</label>
+        <button class="btn ghost sm" id="perspReset" type="button">复位</button>
+        <span style="flex:1"></span>
+        <button class="btn red sm" id="vpStart" type="button">挑战：藏起消失点</button>
+        <span class="hint" id="vpBest" style="margin:0"></span>
+      </div>
+      <p class="result" id="vpResult" style="margin-top:9px"></p>
+      <p class="tip" id="perspTip" style="margin-top:6px"></p>
+    </div>
+  </div>
+</div></section>
+<section class="stage" id="step4"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">第四步</span>
+    <div><h2>素描石膏</h2><p>石膏像没有颜色干扰，是专练五调子的最好对象：暗面整块、交界线压实、反光透气。</p></div>
+    <button class="btn ghost sm" type="button" data-goto-filter="plaster">本步素材 20 张 →</button></div>
+  <div class="lab-head first"><h3>五调子与明暗分析</h3><p>石膏是白的，调子最干净，正好专练明暗：高光、亮面、灰面、暗面、反光。把范画压缩成大关系，拿取样针扎一针看真实灰度。</p><span class="lab-xp">挑战 <b>记灰度 / 调子排队</b></span></div>
+  <div id="tones">
+<div class="tonebar" id="toneBar" role="group" aria-label="五调子色带"></div>
+<div class="tone-info">
+    <div><h3 id="toneTitle"></h3><p id="toneText"></p></div>
+    <div class="ctrl" style="margin:0"><label>光比强度 <output id="contrastOut">70</output></label>
+      <input id="contrast" type="range" min="15" max="100" value="70">
+      <p class="hint">阴天光比低，调子挤在中间；射灯光比高，黑白两极拉开。</p></div>
+    <div class="ctrl ctrl2" style="margin:0"><label>这一块该用哪支笔</label>
+      <div class="row" id="tonePencil"></div>
+      <p class="hint" id="tonePencilTip"></p></div>
+  </div>
+<div class="gridtones">
+    <div>
+      <div class="compare" id="cmp">
+        <img id="cmpBase" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="临摹对比原作">
+        <img class="top" id="cmpTop" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="">
+        <span class="tag l" id="cmpTagL">五调子归纳</span><span class="tag r">原作</span>
+        <div class="divider" id="cmpDiv"></div><div class="knob" id="cmpKnob">⇔</div>
+      </div>
+      <div class="cmpbar">
+        <div class="seg" id="levelSeg">
+          <button data-l="2" aria-pressed="false">黑白 2 阶</button>
+          <button data-l="3" aria-pressed="false">三大面</button>
+          <button data-l="5" aria-pressed="true">五调子</button>
+        </div>
+        <div class="thumbs" id="cmpThumbs"></div>
+      </div>
+      <p class="hint">拖红线左右扫。临摹画「碎」，多半是跳过了归纳这一步——暗面永远是整块的，先看它连没连成片。</p>
+    </div>
+
+    <div class="panel">
+      <h3>取样针 + 明暗体检 <small>SAMPLER</small></h3>
+      <canvas id="sampleC" width="560" height="504" aria-label="点击取样灰度的范画"></canvas>
+      <div class="sampleout">
+        <div id="sampleSw"><span id="sampleVal">—</span></div>
+        <div>
+          <div class="kv"><span>归入调子</span><b id="sampleTone">点图取样</b></div>
+          <div class="kv"><span>灰度</span><b id="sampleGray">— / 255</b></div>
+          <div class="kv"><span>建议用笔</span><b id="samplePen">—</b></div>
+        </div>
+      </div>
+      <canvas id="histoC" width="560" height="172" aria-label="这张范画的明暗直方图"></canvas>
+      <div id="histoRead" style="margin-top:9px"></div>
+      <p class="tip" id="histoTip"></p>
+    </div>
+
+    <div class="gamestack">
+      <div class="panel">
+        <div class="gamehead"><span class="badge">挑战</span><h3>凭记忆记灰度</h3><span class="best">最佳 <b id="bestGray">—</b></span></div>
+        <div class="grayduel">
+          <div class="graybox" id="grayTarget"><span>目标灰</span></div>
+          <div class="vs">VS</div>
+          <div class="graybox" id="grayMine"><span>你调的</span></div>
+        </div>
+        <div class="ctrl" style="margin-bottom:6px"><label>拖动调灰 <output id="grayOut">128</output></label>
+          <input id="grayRange" type="range" min="10" max="248" value="128"></div>
+        <div class="row">
+          <button class="btn red sm" id="grayStart" type="button">开始 · 看 2.5 秒</button>
+          <button class="btn sm" id="graySubmit" type="button" disabled>就这个灰</button>
+          <button class="btn ghost sm" id="grayPeek" type="button" disabled>偷看 −15</button>
+        </div>
+        <p class="result" id="grayResult" style="margin-top:9px">目标灰只露脸 2.5 秒，然后盖住。画画时你就是这么在对象和纸之间来回记灰度的。</p>
+      </div>
+      <div class="panel">
+        <div class="gamehead"><span class="badge">挑战</span><h3>调子排队</h3><span class="best">连对 <b id="bestSort">0</b> 局</span></div>
+        <p style="margin:0 0 4px">五块灰被打乱了。<b>拖拽</b>或点两块交换，排成从最亮到最暗——注意，反光比暗面亮、比灰面暗，最容易排错的就是它。</p>
+        <div class="sortrow" id="sortRow"></div>
+        <div class="row">
+          <button class="btn sm" id="sortCheck" type="button">检查顺序</button>
+          <button class="btn ghost sm" id="sortShuffle" type="button">换一组光比</button>
+          <span class="hint" id="sortInfo" style="margin:0"></span>
+        </div>
+        <p class="result" id="sortResult" style="margin-top:8px"></p>
+      </div>
+    </div>
+  </div>
+  </div>
+</div></section>
+<section class="stage" id="step5"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">第五步</span>
+    <div><h2>素描人像</h2><p>最后才是人：头骨结构、三庭五眼、五官的体积。前面四步的功夫，全在这一张脸上验收。</p></div>
+    <button class="btn ghost sm" type="button" data-goto-filter="portrait">本步素材 22 张 →</button></div>
+  <div class="lab-head first"><h3>三庭五眼 · 骨点</h3><p>人像先立骨头再谈神态：三庭五眼定比例，骨点定结构，眼力尺练你目测比例的本事。</p><span class="lab-xp">挑战 <b>眼力尺</b></span></div>
+  <div class="portrait-grid" id="faceLab">
+      <div class="panel">
+        <h3>三庭五眼 · 骨点 <small>HEAD MAP</small></h3>
+        <canvas id="faceC" width="640" height="600" aria-label="人头比例示意图"></canvas>
+        <div class="row" style="margin-top:9px">
+          <label class="check"><input type="checkbox" id="faceT1" checked> 三庭</label>
+          <label class="check"><input type="checkbox" id="faceT2"> 五眼</label>
+          <label class="check"><input type="checkbox" id="faceT3"> 骨点</label>
+          <label class="check"><input type="checkbox" id="faceT4"> 明暗大面</label>
+        </div>
+        <p class="result" id="faceTip" style="margin-top:4px"></p>
+      </div>
+      <div class="panel">
+        <div class="gamehead"><span class="badge">挑战</span><h3>眼力尺</h3><span class="best">最佳 <b id="bestRuler">—</b></span></div>
+        <p id="rulerTask" style="margin:0 0 9px"></p>
+        <div class="ruler" id="rulerBox">
+          <div class="rlab"><span>基准长度 A</span><span>不许量，用眼睛</span></div>
+          <div class="rbar"><div class="fill" id="rulerA"></div></div>
+          <div class="rlab" style="margin-top:9px"><span>你拉的 B</span><span id="rulerRead">拖红柄 →</span></div>
+          <div class="rbar mine" id="rulerMine"><div class="fill" id="rulerB"></div><div class="handle" id="rulerH" role="slider" aria-label="调整长度" tabindex="0">↔</div></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" id="rulerSubmit" type="button">就这么长</button>
+          <button class="btn ghost sm" id="rulerNext" type="button">换一题</button>
+        </div>
+        <p class="result" id="rulerResult" style="margin-top:8px">素描的比例全靠这双眼睛：头长是肩宽的多少、罐高是苹果的几倍。练十局，眼力真会涨。</p>
+      </div>
+    </div>
+</div></section>
+<section class="stage" id="speed"><div class="wrap">
+  <div class="stage-head"><span class="stage-no">综合练习</span>
+    <div><h2>速写竞技场</h2><p>五步都走过一遍之后，用限时速写把手感练出来：从 66 张素材里随机抽图，30 秒到 5 分钟一换。时间不够的时候，没人会先画睫毛。</p></div>
+    <span class="lab-xp">每画完一张 <b>+8 XP</b> · 连画有加成</span></div>
+<div class="speedgrid">
+    <div class="speedstage" id="speedStage">
+      <img id="speedImg" alt="速写参考图">
+      <div class="sgrid" id="speedGrid"></div>
+      <div class="scount" id="speedCount">1:00<small>READY</small></div>
+      <div class="sname" id="speedName"></div>
+      <div id="speedProg"></div>
+      <div class="flash" id="speedFlash"></div>
+    </div>
+    <div class="panel">
+      <h3>竞技场控制台 <small>ARENA</small></h3>
+      <div class="ctrl"><label>抽图范围</label>
+        <div class="seg" id="speedCat">
+          <button data-c="all" aria-pressed="true">全部</button>
+          <button data-c="still" aria-pressed="false">静物</button>
+          <button data-c="plaster" aria-pressed="false">石膏</button>
+          <button data-c="portrait" aria-pressed="false">人像</button>
+          <button data-c="works" aria-pressed="false">作品</button>
+        </div></div>
+      <div class="ctrl"><label>每张时长</label>
+        <div class="seg" id="speedTime">
+          <button data-s="30" aria-pressed="false">30 秒</button>
+          <button data-s="60" aria-pressed="true">1 分钟</button>
+          <button data-s="180" aria-pressed="false">3 分钟</button>
+          <button data-s="300" aria-pressed="false">5 分钟</button>
+        </div></div>
+      <div class="ctrl"><label>本轮张数 <output id="speedNOut">6 张</output></label>
+        <input id="speedN" type="range" min="3" max="12" value="6"></div>
+      <div class="row" style="margin:4px 0 10px">
+        <label class="check"><input type="checkbox" id="spGrid"> 九宫格</label>
+        <label class="check"><input type="checkbox" id="spFlip"> 左右翻转</label>
+        <label class="check"><input type="checkbox" id="spSquint"> 眯眼模式</label>
+        <label class="check"><input type="checkbox" id="spPost"> 三大面</label>
+      </div>
+      <div class="row">
+        <button class="btn red" id="speedStart" type="button">▶ 开始本轮</button>
+        <button class="btn ghost" id="speedPause" type="button" disabled>暂停</button>
+        <button class="btn ghost" id="speedNext" type="button">换一张 →</button>
+      </div>
+      <div style="margin-top:13px">
+        <div class="kv"><span>本轮进度</span><b id="speedRound">还没开局</b></div>
+        <div class="kv"><span>累计画完</span><b id="speedTotal">0 张</b></div>
+        <div class="kv"><span>当前提示</span><b id="speedHint">先定大形</b></div>
+      </div>
+      <p class="tip" style="margin-bottom:7px"><b>画过的都在这儿</b> · 点小图可以回看大图</p>
+      <div class="history" id="speedHistory"><span class="empty">还没有。点「开始本轮」，第一张马上来。</span></div>
+    </div>
+  </div>
+</div></section>
+<section class="lab" id="gallery"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">素材库</span><h2>课程图库<small>ALL 66 PLATES</small></h2>
+    <p class="sub">按学习顺序排：工具 6 · 几何体基础 8 · 静物 10 · 石膏 20 · 人像 22，原图全量。每张卡片都能一键送去明暗分析、垫进排线画布临摹、或者扔进速写竞技场。</p>
+    <span class="sec-xp">点图放大 · <b>带九宫格和三大面</b></span></div>
+  <div class="filters" id="filters"></div>
+  <div class="gal-bar">
+    <span class="count" id="galCount"></span>
+    <span class="spacer"></span>
+    <input type="search" id="galSearch" placeholder="搜板块或编号，如 石膏 7" aria-label="搜索图库">
+    <select id="galSort" aria-label="排序">
+      <option value="orig">原顺序</option><option value="rev">倒序</option><option value="rand">随机洗牌</option>
+    </select>
+    <div class="seg" id="viewSeg">
+      <button data-v="" aria-pressed="false">紧凑</button>
+      <button data-v="std" aria-pressed="true">标准</button>
+      <button data-v="large" aria-pressed="false">大图</button>
+    </div>
+    <button class="btn ghost sm" id="galRandom" type="button">随机抽一张</button>
+  </div>
+  <div class="grid std" id="grid"></div>
+</div></section>
+<section class="lab" id="quiz"><div class="wrap">
+  <div class="sec-head"><span class="sec-no">闯关</span><h2>素描闯关<small>20 QUESTIONS · 3 MODES</small></h2>
+    <p class="sub">二十道题全是前面实验室里亲手碰过的东西。三种打法：慢慢答、跟时钟抢、或者一错就出局。</p>
+    <span class="sec-xp">答对一题 <b>+6 XP</b> · 连对翻倍</span></div>
+  <div class="gridquiz">
+    <div class="quizbox" id="quizBox"></div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="board">
+        <h3>本轮战绩 <small>SESSION BOARD</small></h3>
+        <table id="boardTable"></table>
+        <p class="hint" style="color:#8e8e93;margin-top:9px">记的是你这一次打开页面以来的真实成绩，刷新就清零——想留住就截图。</p>
+      </div>
+      <div class="panel">
+        <h3>成就墙 <small id="achCount">0 / 12</small></h3>
+        <div class="achgrid" id="achGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lab-head"><h3>一张画的作画顺序</h3><p>不管画到哪一步，单张画内部都按这个顺序推进：先大关系，后细节。</p></div>
+  <div class="method">
+    <div><span class="no">STEP 01</span><h3>眯眼看大关系</h3><p>先把画面归纳成亮、灰、暗三大面，确认光从哪来、暗面连不连成片。看不清大关系就别动笔。</p><a class="go" href="#tones">去明暗分析台练 →</a></div>
+    <div><span class="no">STEP 02</span><h3>定构图与大形</h3><p>硬铅轻线定位置、比例和透视。形准是这一阶段唯一的目标，线条难看没关系。</p><a class="go" href="#train">去摆一局构图 →</a></div>
+    <div><span class="no">STEP 03</span><h3>铺暗面与投影</h3><p>软铅把暗面和投影整块铺下去，交界线压实。体积在这一步出现，画面立刻立起来。</p><a class="go" href="#lab3d">去转 3D 石膏 →</a></div>
+    <div><span class="no">STEP 04</span><h3>收灰面与细节</h3><p>最后才轮到灰面过渡、反光和高光。细节永远服从大关系，画过头就用橡皮提回来。</p><a class="go" href="#draw">去排线画布交卷 →</a></div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>素描实验室 · SKETCH LAB</span>
+  <span>66 张课程素材 · 工具 6 / 基础 8 / 静物 10 / 石膏 20 / 人像 22</span>
+  <span>先看大关系，再画细节</span>
+</div></footer>
+
+<div id="lightbox" role="dialog" aria-label="素材大图">
+  <div class="lb-bar"><span class="lb-title" id="lbTitle"></span><span id="lbCount"></span>
+    <span class="spacer"></span>
+    <button id="lbGrid" type="button" aria-pressed="false">九宫格</button>
+    <button id="lbFlip" type="button" aria-pressed="false">翻转</button>
+    <button id="lbPost" type="button" aria-pressed="false">三大面</button>
+    <button id="lbGray" type="button" aria-pressed="false">去色</button>
+    <label style="display:inline-flex;gap:7px;align-items:center">放大 <input id="lbZoom" type="range" min="100" max="260" value="100"></label>
+    <button id="lbUse" type="button">送去分析</button>
+    <button id="lbClose" type="button">关闭 ✕</button></div>
+  <div class="lb-stage">
+    <button class="lb-nav" id="lbPrev" type="button" aria-label="上一张">←</button>
+    <div class="lb-imgwrap"><img id="lbImg" alt=""><div class="lb-grid" id="lbGridEl"></div></div>
+    <button class="lb-nav" id="lbNext" type="button" aria-label="下一张">→</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function segWire(el,fn){el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  Array.prototype.forEach.call(el.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});fn(b)})}
+function segVal(el){var b=el.querySelector('[aria-pressed="true"]');return b?b.dataset:null}
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:reduced?"auto":"smooth"})}
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+/* ================= XP / achievements / board ================= */
+var XP=0,toastId=null;
+var TITLES=["握笔新手","会排线的人","看得见灰面","交界线猎手","形体塑造者","石膏像常客","画室老手","素描实验室主任"];
+function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");
+  clearTimeout(toastId);toastId=setTimeout(function(){t.classList.remove("show")},2600)}
+function gain(n,msg){if(n<=0)return;var before=Math.floor(XP/120);XP+=n;var lv=Math.floor(XP/120);
+  $("hudXp").textContent=XP;$("hudLv").textContent=lv+1;
+  $("hudTitle").textContent=TITLES[Math.min(TITLES.length-1,lv)];
+  $("hudBar").style.width=(XP%120/120*100)+"%";
+  toast(lv>before?("升级了 · <b>LV "+(lv+1)+" "+TITLES[Math.min(TITLES.length-1,lv)]+"</b>"):((msg||"练习完成")+" · <b>+"+n+" XP</b>"))}
+var ACH=[
+ {k:"hot",i:"五",n:"五调子侦探",d:"找齐石膏像上 5 个点"},
+ {k:"spin",i:"转",n:"搬光的人",d:"转过 3D 形体或布光"},
+ {k:"light",i:"光",n:"找光高手",d:"找光挑战 80 分以上"},
+ {k:"sample",i:"针",n:"取样针",d:"给范画扎 8 针"},
+ {k:"gray",i:"灰",n:"灰度记忆",d:"记灰度误差 12 以内"},
+ {k:"sort",i:"阶",n:"调子排队",d:"五块灰一次排对"},
+ {k:"draw",i:"笔",n:"百笔之身",d:"一张纸上落 100 笔"},
+ {k:"hatch",i:"卷",n:"交卷的人",d:"排线挑战交卷 70 分"},
+ {k:"vp",i:"点",n:"消失点猎手",d:"找到藏起的消失点"},
+ {k:"compo",i:"构",n:"构图师",d:"构图点评 80 分以上"},
+ {k:"speed",i:"速",n:"速写连画",d:"一轮画完 6 张"},
+ {k:"quiz",i:"关",n:"闯关者",d:"打完任意一种闯关"}
+];
+var gotAch={};
+function renderAch(){
+  $("achGrid").innerHTML=ACH.map(function(a){
+    return '<div class="ach'+(gotAch[a.k]?" got":"")+'"><div class="ai">'+a.i+'</div><b>'+a.n+'</b><span>'+a.d+'</span></div>'}).join("");
+  var n=Object.keys(gotAch).length;$("hudAch").textContent=n;$("achCount").textContent=n+" / 12";
+}
+function achieve(k){if(gotAch[k])return;gotAch[k]=1;renderAch();
+  var a=ACH.filter(function(x){return x.k===k})[0];gain(20,"成就解锁「"+a.n+"」")}
+var BOARD=[
+ {k:"light",n:"找光挑战",u:" 分"},{k:"gray",n:"凭记忆记灰度",u:" 分"},
+ {k:"sort",n:"调子排队连对",u:" 局"},{k:"hatch",n:"限时排线交卷",u:" 分"},
+ {k:"vp",n:"找消失点",u:" 分"},{k:"ruler",n:"眼力尺",u:" 分"},
+ {k:"compo",n:"摆构图",u:" 分"},{k:"speed",n:"速写累计",u:" 张"},
+ {k:"quizStd",n:"闯关 · 标准",u:" / 10"},{k:"quizFast",n:"闯关 · 60 秒",u:" 题"},
+ {k:"quizStreak",n:"闯关 · 连对",u:" 连"}
+];
+var records={};
+function renderBoard(){
+  $("boardTable").innerHTML=BOARD.map(function(b,i){
+    var v=records[b.k];
+    return "<tr><td>"+String(i+1).padStart(2,"0")+"</td><td>"+b.n+"</td><td>"+
+      (v==null?"—":"<b>"+v+"</b>"+b.u)+"</td></tr>"}).join("");
+}
+function record(k,v){if(records[k]==null||v>records[k]){records[k]=v;renderBoard();return true}return false}
+renderAch();renderBoard();
+
+/* scroll progress + nav spy */
+(function(){
+  var links=Array.prototype.slice.call(document.querySelectorAll("#mainNav a"));
+  function onScroll(){
+    var h=document.documentElement,max=h.scrollHeight-innerHeight;
+    $("scrollBar").style.width=(max>0?h.scrollTop/max*100:0)+"%";
+    var cur=null;
+    links.forEach(function(a){var el=document.querySelector(a.getAttribute("href"));
+      if(el&&el.getBoundingClientRect().top<160)cur=a});
+    links.forEach(function(a){a.classList.toggle("on",a===cur)});
+  }
+  addEventListener("scroll",onScroll,{passive:true});onScroll();
+})();
+
+/* ================= data: all 66 plates ================= */
+var CATS=[
+ {id:"pencils",name:"画笔介绍",group:"pencils",files:["2f5dd27cabb6e53af7fd038301d6cb9e","3e84f77559040e96b4d450aa196bf3c8","15f64246254afb4997c94f31ae677ebb","100bcb8e90058758fa7155447323334c","166463201e90514cb84b45af8e510073","a1527007a611d5f775e8a3cc91aa7154"]},
+ {id:"basics",name:"素描基础介绍",group:"basics",files:["0ff16dc5e7f6abf141d9f667c93694bd","1f4955f8640d2f9d0aa60239fc0f5c0d","16d470ea05aa066499e4b0893a570b3d","29c832e7dfdb9988a92ac533a26640c5","38acccfe795a848975109faed6b7c98f","74a3d3c09062cacdac5a92632f334f88","06019af9d43497a5f4ca88a9d1690464","fe9795d43e95d251cffce33c82d6f371"]},
+ {id:"still",name:"素描静物教学",group:"still",files:["6c726bfa14a8af605d2864e45e4d3c4a","88a5650e4f26bc0bf7ba8a05a74902a4","954de589d532e4872974a8e86dd6b9a9","5856cb2d7373c2f8debec45387cd8f99"]},
+ {id:"still-works",name:"静物作品展示",group:"still",works:true,files:["4e62f9db37d54b4fd179e4609e2fd568","5cabee9d484ad73aaa22667f9e2b5b6d","6cda53d47fec0e1d858b503209062702","ab1bb4f6550ebf1e903e9dda4a620c24","bc3839096eacccade520e0651005c924","c6b801bd029b75d98b41d54d3a14324f"]},
+ {id:"plaster",name:"素描石膏教学",group:"plaster",files:["2ff42cce7ce2e5b3296411e1faf7abc3","4ae146f480652858698b4bed39d989dd","7d6cbdd69e4af3e90df80c7c5c145fd7","8e2ea29bb8db154083c21c88930d1530","9b05474596a0482c705e9a6f37f9aa8e","57efb8f38737ca761738880f31834bf4","508a93e219630173812c2de2ccd2dba9","988ec8e6262a04728075239e4c884b9d","71525d735a8096ae9ed88307814cb6b8","139834ff13054a998202a9db299dbd4b","a4de6a4f67ef3ea5a647d0356b230145","b77cf293c1598f6129b1b3f1a7ed9cac","c89add7ba82389dc050ea95357842e8f","ccb9477fbcaaa3d3bb195284bd3d7613","e13f74650d774a917bfae1c37872f8f7","ed46cd2470929e623acd82b8d69ae9b2","ee14e0c5c1cd9509ca65f4271d48409e","f02a7b4b5ecfdd277ac7703b25ee6bb6","f7fc39835455398fc7cf27436b04f851","f85d37ac193f72457341356e1a7c2ff0"]},
+ {id:"portrait",name:"素描人像教学",group:"portrait",files:["1adac837bb62c430c8a3a3c9fd1d242d","2b030b90cf8c88e86a4dc114e575198b","7b977b7a169c7cf500c9adc491ab8065","9d5796f5cac4118625e91f21a87b0424","35e55288b0fb500e9a82d34b5141bb02","52bd19595605b8791858628c59211a2a","072db6a211608944413e5cdeee77c3b1","80d731e59f25d98f00cceafbe2a5e6a1","665354fec9fb89ad5f29ebbf4d5745e9","019688549cf48deb58197a8a8edada97","ad5c079033e21c76cd2967c8787eff8a","ee0d1a8c38f429f4fa6f3808c0539907","f3a215df4638d140f2bc0e0ae5bcec11","f9e9c1160e370df36bc2ed1dc190f86e","f14bc5e88e1213eb0795a56759aff1a8","fb58458e6aa7b27b18253b8750d1308a"]},
+ {id:"portrait-works",name:"人像作品展示",group:"portrait",works:true,files:["9586d0939545d718ecc344d3404dc624","46873f81f5655bf7fceeb9989891ecc7","cab5bd7faf56d011b77aad524df83c0f","dbca69aaf78cefbe993b6254783d0f92","ebbb447b06033c3d142560c489e35aa1","ed5a31a35d7cab39c6b40504ad19544e"]},
+];
+var PLATES=[];
+CATS.forEach(function(c){c.files.forEach(function(f,i){
+  PLATES.push({src:"assets/"+({pencils:"画笔介绍",basics:"素描基础介绍",still:"素描静物教学","still-works":"素描静物教学/素描静物作品展示",portrait:"素描人像教学","portrait-works":"素描人像教学/素描人像作品展示",plaster:"素描石膏教学"}[c.id]||c.id)+"/"+f+".jpg",cat:c.name,group:c.group,works:!!c.works,n:i+1,total:c.files.length,idx:PLATES.length})})});
+var FILTERS=[
+ {id:"all",name:"全部",test:function(){return true}},
+ {id:"pencils",name:"① 认识工具",test:function(p){return p.group==="pencils"}},
+ {id:"basics",name:"② 几何体 · 基础",test:function(p){return p.group==="basics"}},
+ {id:"still",name:"③ 静物",test:function(p){return p.group==="still"}},
+ {id:"plaster",name:"④ 石膏",test:function(p){return p.group==="plaster"}},
+ {id:"portrait",name:"⑤ 人像",test:function(p){return p.group==="portrait"}},
+ {id:"works",name:"作品展示",test:function(p){return p.works}}
+];
+var KNOW={
+ pencils:["看笔号","H 越大越硬越浅，B 越大越软越黑"],
+ basics:["看骨架","比例和透视先于调子"],
+ still:["看质感","同一种灰，陶罐和苹果排法不同"],
+ portrait:["看结构","像不像多半是骨点问题"],
+ plaster:["看交界线","暗面整块，交界线最深"]
+};
+
+/* hero: five learning steps */
+var PATH=[
+ {g:"pencils",to:"step1",t:"第一步 · 认识工具",d:"每支笔能黑到什么程度",img:"assets/画笔介绍/166463201e90514cb84b45af8e510073.jpg"},
+ {g:"basics",to:"step2",t:"第二步 · 几何体",d:"球方柱锥，先把形体和光搞懂",img:"assets/素描基础介绍/16d470ea05aa066499e4b0893a570b3d.jpg"},
+ {g:"still",to:"step3",t:"第三步 · 素描静物",d:"构图、透视和质感",img:"assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg"},
+ {g:"plaster",to:"step4",t:"第四步 · 素描石膏",d:"白色形体，专练五调子",img:"assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg"},
+ {g:"portrait",to:"step5",t:"第五步 · 素描人像",d:"三庭五眼、骨点与神态",img:"assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.jpg"}
+];
+$("chapList").innerHTML=PATH.map(function(p){
+  var n=PLATES.filter(function(x){return x.group===p.g}).length;
+  return '<button type="button" data-to="'+p.to+'"><img loading="lazy" src="'+p.img+'" alt=""><span><span class="ct">'+p.t+'</span><span class="cd">'+p.d+'</span></span><span class="cn">'+n+' 张素材 →</span></button>'}).join("");
+$("chapList").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;goTo(b.dataset.to)});
+document.querySelectorAll("[data-goto-filter]").forEach(function(b){
+  b.addEventListener("click",function(){setFilter(b.dataset.gotoFilter);goTo("gallery")})});
+
+/* hero hotspots */
+var HOTS=[
+ {x:33,y:27,n:"高光",t:"额头和鼻梁上最亮的一小块，几乎是纯白。它不是画出来的，是<b>留</b>出来的——起稿时就圈好位置，后面所有排线都绕着它走。"},
+ {x:44,y:36,n:"明暗交界线",t:"眼窝陷进暗处的那道边，是全画最深的地方之一。形体从受光转向背光就在这里，体积感一大半靠它压得实不实。"},
+ {x:52,y:50,n:"灰面",t:"胡须和脸颊的过渡带，层次最丰富。灰面决定形体转得圆不圆，但它必须服从大关系：再精彩也不能比亮面亮、比暗面暗。"},
+ {x:74,y:49,n:"暗面与投影",t:"肩部下方的暗部整块沉下去，和脖子的影子连在一起。注意它没有画死——边缘有透气的地方，可内部细节全被压住了，这就是「整」。"},
+ {x:11,y:38,n:"背景",t:"背景不是填空。亮的头顶配中灰背景、暗的下巴旁边背景又提亮了一点——背景的深浅是跟着主体反着走的，专门负责把形体托出来。"}
+];
+var hotFound={};
+HOTS.forEach(function(h,i){
+  var b=document.createElement("button");b.className="hot";b.type="button";b.textContent=i+1;
+  b.dataset.x=h.x;b.dataset.y=h.y;b.setAttribute("aria-label","调子点 "+h.n);b.setAttribute("aria-pressed","false");
+  b.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".hot"),function(x){x.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");b.classList.add("done");
+    $("hotText").innerHTML="<b>"+h.n+"。</b>"+h.t;
+    if(!hotFound[i]){hotFound[i]=1;var n=Object.keys(hotFound).length;
+      $("hotProg").innerHTML="<b>"+n+"</b> / 5";
+      if(n===5){achieve("hot")}else gain(4,"找到「"+h.n+"」")}
+  };
+  $("heroStage").appendChild(b);
+});
+
+function positionHots(){
+  var st=$("heroStage"),im=st.querySelector("img");
+  if(!im.naturalWidth)return;
+  var W=st.clientWidth,H=st.clientHeight,sc=Math.max(W/im.naturalWidth,H/im.naturalHeight);
+  var w=im.naturalWidth*sc,h=im.naturalHeight*sc,ox=(W-w)/2,oy=(H-h)*.18;
+  Array.prototype.forEach.call(st.querySelectorAll(".hot"),function(b){
+    var x=ox+ +b.dataset.x/100*w, y=oy+ +b.dataset.y/100*h;
+    b.style.left=clamp(x,20,W-20)+"px";b.style.top=clamp(y,20,H-20)+"px";
+  });
+}
+$("heroStage").querySelector("img").addEventListener("load",positionHots);
+addEventListener("resize",positionHots);positionHots();setTimeout(positionHots,300);
+
+/* practice card */
+var TASKS=[
+ {s:"一颗球，五个调子",c:"只许用 HB 和 8B 两支笔。高光留白，暗面整块铺，最后才碰灰面。",m:["3 分钟","排线画布"],go:"draw"},
+ {s:"石膏像大关系",c:"眯眼模式看图，只画亮、灰、暗三大面，禁止画任何五官细节。",m:["1 分钟 × 6","速写竞技"],go:"speed"},
+ {s:"左浅右深的渐变",c:"排线间距和力度一起变，中途不许停笔涂抹。交卷看看匀不匀。",m:["1 分钟","排线挑战"],go:"draw"},
+ {s:"把光搬到头顶",c:"在几何体的 3D 光影里切花瓶，用顶光预设，观察瓶口和瓶身的交界线怎么走。",m:["观察","3D 光影"],go:"lab3d"},
+ {s:"一间歪掉的屋子",c:"把消失点拖到画面最边缘，看空间怎么变形，再拖回来救它。",m:["动手拖","透视"],go:"persp"},
+ {s:"三件静物的三角",c:"陶罐、苹果、书摆成三角形，主体不许放在正中间。",m:["构图","静物"],go:"train"},
+ {s:"给范画扎十针",c:"取样针点满高光到暗面，记下每针的灰度数字，再去记灰度挑战验证。",m:["分析","明暗台"],go:"tones"},
+ {s:"30 秒连画六张",c:"速写竞技场 30 秒一档。只抓轮廓和一块暗面，画完不许回头改。",m:["3 分钟","速写竞技"],go:"speed"},
+ {s:"人头骨点默写",c:"先看三庭五眼和骨点一分钟，关掉图层，在画布人头底稿上默出位置。",m:["记忆","人像"],go:"step5"},
+ {s:"逆光的圆环",c:"3D 切圆环加逆光预设，只剩一圈亮边时，形体靠什么站住？",m:["观察","3D 光影"],go:"lab3d"}
+];
+var taskIdx=Math.floor(Math.random()*TASKS.length),taskDrawn=0;
+function showTask(){
+  var t=TASKS[taskIdx];
+  $("taskBody").innerHTML='<div class="tsubj">'+t.s+'</div><p class="tcons">'+t.c+'</p><div class="tmeta">'+
+    t.m.map(function(m){return '<span class="tagchip">'+m+'</span>'}).join("")+'<span class="tagchip" style="color:var(--red)">完成 +XP</span></div>';
+  $("taskBody").classList.remove("flip");void $("taskBody").offsetWidth;$("taskBody").classList.add("flip");
+}
+$("taskDraw").onclick=function(){var n;do{n=Math.floor(Math.random()*TASKS.length)}while(n===taskIdx);
+  taskIdx=n;taskDrawn++;showTask();if(taskDrawn===5)gain(6,"抽卡上瘾？挑一张真去画吧")};
+$("taskGo").onclick=function(){goTo(TASKS[taskIdx].go);gain(3,"接下练习卡")};
+showTask();
+
+/* ================= mini point cloud ================= */
+(function(){
+  var c=$("hero3d"),x=c.getContext("2d"),t=0.6,tilt=.42,shape="sphere",drag=false,auto=!reduced;
+  var CLOUDS={};
+  (function(){var p=[];for(var i=0;i<1250;i++){var th=i*2.39996,ph=Math.acos(1-2*(i+.5)/1250);
+    p.push([Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)])}CLOUDS.sphere=p})();
+  (function(){var p=[],N=15,s=.78;
+    for(var f=0;f<6;f++)for(var i=0;i<N;i++)for(var j=0;j<N;j++){var a=(i/(N-1)*2-1)*s,b=(j/(N-1)*2-1)*s;
+      p.push(f===0?[a,b,s]:f===1?[a,b,-s]:f===2?[s,a,b]:f===3?[-s,a,b]:f===4?[a,s,b]:[a,-s,b])}
+    CLOUDS.cube=p})();
+  (function(){var p=[],prof=[[0,-1],[.55,-.98],[.72,-.7],[.78,-.3],[.66,.08],[.42,.42],[.3,.68],[.34,.9],[.46,1]];
+    for(var i=0;i<prof.length-1;i++)for(var k=0;k<9;k++){var f=k/9,r=prof[i][0]+(prof[i+1][0]-prof[i][0])*f,y=prof[i][1]+(prof[i+1][1]-prof[i][1])*f;
+      for(var j=0;j<26;j++){var th=j/26*Math.PI*2+i*.3;p.push([r*Math.cos(th),y,r*Math.sin(th)])}}
+    CLOUDS.vase=p})();
+  (function(){var p=[];
+    for(var i=0;i<56;i++)for(var j=0;j<22;j++){var u=i/56*Math.PI*2,v=j/22*Math.PI*2,R=.68,r=.3;
+      p.push([(R+r*Math.cos(v))*Math.cos(u),r*Math.sin(v),(R+r*Math.cos(v))*Math.sin(u)])}
+    CLOUDS.torus=p})();
+  function draw(){
+    var W=c.width,H=c.height;x.clearRect(0,0,W,H);
+    var g=x.createRadialGradient(W/2,H/2,20,W/2,H/2,300);
+    g.addColorStop(0,"rgba(238,238,235,.13)");g.addColorStop(1,"rgba(238,238,235,0)");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    var R=158,cx=W/2,cy=H/2+4;
+    CLOUDS[shape].map(function(p){
+      var xr=p[0]*Math.cos(t)-p[2]*Math.sin(t),zr=p[0]*Math.sin(t)+p[2]*Math.cos(t);
+      var yr=p[1]*Math.cos(tilt)-zr*Math.sin(tilt),z2=p[1]*Math.sin(tilt)+zr*Math.cos(tilt);
+      return [cx+xr*R,cy-yr*R,z2,xr]}).sort(function(a,b){return a[2]-b[2]}).forEach(function(p){
+      var d=clamp((p[2]+1)/2,0,1),lit=clamp(.65-p[3]*.55,0,1);
+      var v=Math.round(70+d*120+lit*60);
+      x.fillStyle="rgba("+v+","+Math.round(v*.95)+","+Math.round(v*.86)+","+(0.16+d*0.84).toFixed(2)+")";
+      x.beginPath();x.arc(p[0],p[1],0.9+d*2,0,7);x.fill()});
+    x.strokeStyle="rgba(198,90,69,.85)";x.setLineDash([4,6]);x.lineWidth=1.4;
+    x.beginPath();x.ellipse(cx,cy,R*1.08,R*Math.abs(Math.sin(tilt))*.9,0,0,7);x.stroke();x.setLineDash([]);
+    x.fillStyle="#c65a45";x.font="15px 'IBM Plex Mono'";x.fillText("FORM · "+shape.toUpperCase(),18,H-16);
+    x.fillStyle="rgba(238,238,235,.45)";x.fillText("拖我",W-58,H-16);
+  }
+  draw();
+  var lx,ly;
+  c.addEventListener("pointerdown",function(e){drag=true;auto=false;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)});
+  c.addEventListener("pointermove",function(e){if(!drag)return;
+    t+=(e.clientX-lx)*.014;tilt=clamp(tilt+(e.clientY-ly)*.008,-1.2,1.2);lx=e.clientX;ly=e.clientY;draw()});
+  ["pointerup","pointercancel"].forEach(function(ev){c.addEventListener(ev,function(){drag=false})});
+  segWire($("miniSeg"),function(b){shape=b.dataset.s;$("miniName").textContent=b.textContent;draw()});
+  if(auto)(function loop(){if(auto&&!drag){t+=.007;draw()}requestAnimationFrame(loop)})();
+})();
+
+/* ================= 3D plaster studio ================= */
+var MESHES={};
+(function(){
+  (function(){var v=[],f=[],LA=44,LO=66;
+    for(var i=0;i<=LA;i++){var ph=i/LA*Math.PI;
+      for(var j=0;j<LO;j++){var th=j/LO*Math.PI*2;v.push([Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)])}}
+    for(var a=0;a<LA;a++)for(var b=0;b<LO;b++){var n=(b+1)%LO;f.push([a*LO+b,a*LO+n,(a+1)*LO+n,(a+1)*LO+b])}
+    MESHES.sphere={v:v,f:f}})();
+  (function(){var v=[],f=[],s=.82,N=7;
+    [[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]],[[1,0,0],[0,0,-1],[0,1,0]],
+     [[-1,0,0],[0,0,1],[0,1,0]],[[0,1,0],[1,0,0],[0,0,-1]],[[0,-1,0],[1,0,0],[0,0,1]]].forEach(function(F){
+      var base=v.length,n=F[0],u=F[1],w=F[2];
+      for(var i=0;i<=N;i++)for(var j=0;j<=N;j++){var a=(j/N*2-1)*s,b=(i/N*2-1)*s;
+        v.push([n[0]*s+u[0]*a+w[0]*b,n[1]*s+u[1]*a+w[1]*b,n[2]*s+u[2]*a+w[2]*b])}
+      for(var i2=0;i2<N;i2++)for(var j2=0;j2<N;j2++){var p=base+i2*(N+1)+j2;f.push([p,p+1,p+N+2,p+N+1])}});
+    MESHES.cube={v:v,f:f}})();
+  function revolve(profile,seg,capB){var v=[],f=[];
+    profile.forEach(function(pr){for(var j=0;j<seg;j++){var th=j/seg*Math.PI*2;v.push([pr[0]*Math.cos(th),pr[1],pr[0]*Math.sin(th)])}});
+    for(var i=0;i<profile.length-1;i++)for(var j=0;j<seg;j++){var n=(j+1)%seg;f.push([i*seg+j,(i+1)*seg+j,(i+1)*seg+n,i*seg+n])}
+    if(capB){var ci=v.length;v.push([0,profile[0][1],0]);for(var k=0;k<seg;k++)f.push([ci,(k+1)%seg,k])}
+    return {v:v,f:f}}
+  MESHES.cylinder=revolve([[.78,-.95],[.78,.95],[0,.95]],50,true);
+  MESHES.cone=revolve([[.88,-.95],[.02,.98]],50,true);
+  MESHES.vase=revolve([[.02,-.98],[.5,-.96],[.7,-.72],[.79,-.32],[.72,.02],[.5,.36],[.31,.62],[.3,.82],[.42,.96],[.38,1],[.26,.97]],54,false);
+  (function(){var v=[],f=[],U=58,V=26,R=.66,r=.31;
+    for(var i=0;i<U;i++)for(var j=0;j<V;j++){var u=i/U*Math.PI*2,w=j/V*Math.PI*2;
+      v.push([(R+r*Math.cos(w))*Math.cos(u),r*Math.sin(w),(R+r*Math.cos(w))*Math.sin(u)])}
+    for(var a=0;a<U;a++)for(var b=0;b<V;b++){var na=(a+1)%U,nb=(b+1)%V;
+      f.push([a*V+b,na*V+b,na*V+nb,a*V+nb])}
+    MESHES.torus={v:v,f:f}})();
+})();
+var c3=$("stage3d"),g3=c3.getContext("2d");
+var shape3="sphere",render3="real",rotY=-.5,rotX=.22,spinning=false,spinId=null;
+var SHAPE_TIP={sphere:"球体：灰面最宽，五调子全齐，第一课永远是它。",
+ cube:"立方体：几乎没有灰面，只有亮、灰、暗三个面和干脆的棱。",
+ cylinder:"圆柱：顶面是椭圆，侧面像拉长的球——交界线是竖直的一条。",
+ cone:"圆锥：交界线从锥尖放射下来，暗面越往下越宽。",
+ vase:"花瓶：静物主角。瓶口椭圆、瓶颈收腰、高光沿瓶身走一条竖线。",
+ torus:"圆环：内圈自己给自己投影，最考验「整块看暗面」。"};
+function draw3D(){
+  var W=c3.width,H=c3.height,cx=W/2,cy=H/2-26,S=shape3==="torus"?196:172,floorY=cy+214;
+  var bg=g3.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#38383a");bg.addColorStop(.74,"#2b2b2d");bg.addColorStop(.741,"#242426");bg.addColorStop(1,"#1b1b1d");
+  g3.fillStyle=bg;g3.fillRect(0,0,W,H);
+  var rg=g3.createRadialGradient(cx,cy-40,60,cx,cy-40,580);
+  rg.addColorStop(0,"rgba(238,238,235,.2)");rg.addColorStop(1,"rgba(238,238,235,0)");
+  g3.fillStyle=rg;g3.fillRect(0,0,W,floorY+2);
+  g3.strokeStyle="rgba(238,238,235,.16)";g3.beginPath();g3.moveTo(0,floorY);g3.lineTo(W,floorY);g3.stroke();
+  g3.strokeStyle="rgba(238,238,235,.055)";
+  for(var i=-9;i<=9;i++){g3.beginPath();g3.moveTo(cx+i*48,floorY);g3.lineTo(cx+i*136,H);g3.stroke()}
+  for(var q=1;q<5;q++){g3.beginPath();g3.moveTo(0,floorY+q*q*7);g3.lineTo(W,floorY+q*q*7);g3.stroke()}
+
+  var A=+$("lightA").value*Math.PI/180,E=+$("lightE").value*Math.PI/180,I=+$("lightI").value/100;
+  var L=[Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)];
+  var shX=cx-L[0]*250,shW=150+Math.abs(L[0])*170+(1-Math.abs(L[1]))*60,shA=.28+I*.38;
+  var sg=g3.createRadialGradient(shX,floorY+16,8,shX,floorY+16,shW);
+  sg.addColorStop(0,"rgba(0,0,0,"+shA+")");sg.addColorStop(.65,"rgba(0,0,0,"+(shA*.55)+")");sg.addColorStop(1,"rgba(0,0,0,0)");
+  g3.save();g3.translate(shX,floorY+16);g3.scale(1,.155);g3.translate(-shX,-(floorY+16));
+  g3.fillStyle=sg;g3.beginPath();g3.arc(shX,floorY+16,shW,0,7);g3.fill();g3.restore();
+
+  var m=MESHES[shape3],cy2=Math.cos(rotY),sy=Math.sin(rotY),cxr=Math.cos(rotX),sxr=Math.sin(rotX);
+  var P=m.v.map(function(p){
+    var x=p[0]*cy2+p[2]*sy,z=-p[0]*sy+p[2]*cy2;
+    var y=p[1]*cxr-z*sxr,z2=p[1]*sxr+z*cxr,k=4.6/(4.6-z2);
+    return {x:cx+x*S*k,y:cy-y*S*k,z:z2,wx:x,wy:y,wz:z2}});
+  var faces=m.f.map(function(f,idx){
+    var a=P[f[0]],b=P[f[1]],c=P[f[2]];
+    var u=[b.wx-a.wx,b.wy-a.wy,b.wz-a.wz],w=[c.wx-a.wx,c.wy-a.wy,c.wz-a.wz];
+    var n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+    if(Math.hypot(n[0],n[1],n[2])<1e-7&&f.length>3){var d4=P[f[3]];w=[d4.wx-a.wx,d4.wy-a.wy,d4.wz-a.wz];
+      n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]]}
+    var len=Math.hypot(n[0],n[1],n[2])||1;n=n.map(function(q2){return q2/len});
+    var z=0,area=0;
+    f.forEach(function(i2,k2){z+=P[i2].z;var p1=P[i2],p2=P[f[(k2+1)%f.length]];area+=p1.x*p2.y-p2.x*p1.y});
+    return {f:f,n:n,z:z/f.length,idx:idx,area:Math.abs(area)/2}}).sort(function(a,b){return a.z-b.z});
+
+  var bright=null,best=-9,darkPt=null,worst=9,buckets=[0,0,0],termPt=null,termBest=9;
+  faces.forEach(function(F){
+    if(F.n[2]<-0.02&&shape3!=="cube")return;
+    var d=F.n[0]*L[0]+F.n[1]*L[1]+F.n[2]*L[2];
+    var dark=86-58*I,lit=clamp((d+0.12)/1.12,0,1);
+    var v=dark+(248-dark)*Math.pow(lit,1.25);
+    if(d<-0.35)v+=(-d-0.35)*48*I;
+    if(render3==="tones"){var steps=[44,92,148,205,248];
+      v=steps.reduce(function(p,s){return Math.abs(s-v)<Math.abs(p-v)?s:p},steps[0])}
+    else v+=(((F.idx*2654435761)%97)/97-0.5)*3;
+    v=clamp(v,16,246);
+    buckets[v>178?0:v>104?1:2]+=F.area;
+    g3.beginPath();
+    F.f.forEach(function(i2,k2){var p=P[i2];k2?g3.lineTo(p.x,p.y):g3.moveTo(p.x,p.y)});
+    g3.closePath();
+    if(render3==="wire"){
+      g3.fillStyle="rgba(30,30,32,.92)";g3.fill();
+      g3.strokeStyle="rgba(238,238,235,"+(0.22+clamp(d,0,1)*0.72).toFixed(2)+")";g3.lineWidth=1;g3.stroke();
+      if(Math.abs(d)<0.06){g3.strokeStyle="rgba(198,90,69,.95)";g3.lineWidth=1.6;g3.stroke()}
+    }else{
+      g3.fillStyle="rgb("+Math.round(v)+","+Math.round(v*.96)+","+Math.round(v*.885)+")";
+      g3.fill();g3.strokeStyle=g3.fillStyle;g3.lineWidth=1.1;g3.stroke();
+    }
+    if(F.n[2]>0.3){
+      if(d>best){best=d;bright=F}
+      if(d<worst&&d>-0.95){worst=d;darkPt=F}
+      if(Math.abs(d)<termBest){termBest=Math.abs(d);termPt=F}
+    }
+  });
+  var tot=buckets[0]+buckets[1]+buckets[2]||1;
+  var pc=buckets.map(function(b){return Math.round(b/tot*100)});
+  $("mLight").style.width=pc[0]+"%";$("mMid").style.width=pc[1]+"%";$("mDark").style.width=pc[2]+"%";
+  $("toneVals").textContent="亮 "+pc[0]+" · 灰 "+pc[1]+" · 暗 "+pc[2];
+
+  function center(F){var x=0,y=0;F.f.forEach(function(i){x+=P[i].x;y+=P[i].y});return [x/F.f.length,y/F.f.length]}
+  function annotate(F,label,dx,dy){
+    if(!F)return;var p=center(F);
+    g3.strokeStyle="rgba(198,90,69,.95)";g3.lineWidth=1.4;
+    g3.beginPath();g3.arc(p[0],p[1],11,0,7);g3.stroke();
+    g3.beginPath();g3.moveTo(p[0]+(dx>0?11:-11),p[1]);g3.lineTo(p[0]+dx,p[1]+dy);g3.stroke();
+    g3.fillStyle="#e8a892";g3.font="600 16px 'Noto Sans SC'";
+    g3.textAlign=dx>0?"left":"right";g3.fillText(label,p[0]+dx+(dx>0?5:-5),p[1]+dy+5);g3.textAlign="left";
+  }
+  if($("annoTgl").checked){
+    if(best>0.25)annotate(bright,"高光",bright&&center(bright)[0]>cx?64:-64,-42);
+    annotate(termPt,"交界线",termPt&&center(termPt)[0]>cx?72:-72,10);
+    if(worst<0.05)annotate(darkPt,"暗面 · 反光",darkPt&&center(darkPt)[0]>cx?66:-66,48);
+  }
+  var lx=clamp(cx+L[0]*430,38,W-38),ly=clamp(cy-L[1]*340-24,38,H-70);
+  var lg=g3.createRadialGradient(lx,ly,2,lx,ly,70);
+  lg.addColorStop(0,"rgba(255,238,205,.95)");lg.addColorStop(1,"rgba(255,238,205,0)");
+  g3.fillStyle=lg;g3.beginPath();g3.arc(lx,ly,70,0,7);g3.fill();
+  g3.fillStyle="#c65a45";g3.beginPath();g3.arc(lx,ly,6,0,7);g3.fill();
+  g3.setLineDash([3,7]);g3.strokeStyle="rgba(255,238,205,.35)";
+  g3.beginPath();g3.moveTo(lx,ly);g3.lineTo(cx,cy-26);g3.stroke();g3.setLineDash([]);
+  g3.fillStyle="rgba(238,238,235,.55)";g3.font="13px 'IBM Plex Mono'";
+  g3.fillText("投影 SHADOW",clamp(shX-44,14,W-140),floorY+66);
+  g3.fillText("拖拽旋转 · 红点是光源",16,26);
+
+  var a=+$("lightA").value,e=+$("lightE").value;
+  var desc=e>66?"<b>顶光。</b>投影缩成脚下一小团，眼窝和瓶口全黑。戏剧性强，但灰面被压没了，初学别拿它练过渡。"
+    :Math.abs(a)<28?"<b>正面光。</b>亮面占满朝向你的部分，体积最弱，但结构和比例看得最清楚——起稿定形适合这种光。"
+    :Math.abs(a)>125?"<b>逆光。</b>正面几乎全进暗部，只剩边缘一圈亮边。气氛强，可调子全挤在暗部，画不好就是一团黑。"
+    :a<0?"<b>左侧光。</b>明暗交界线落在右侧，投影朝右下伸。画室里最常见的布光，右手作画也不会挡住自己的影子。"
+    :"<b>右侧光。</b>交界线换到左侧。注意反光——暗面靠近桌面的地方被桌面「照」亮了一小块，别画得和交界线一样黑。";
+  $("lightTip").innerHTML=desc+"<br><span style='color:#8e8e93'>"+SHAPE_TIP[shape3]+"</span>";
+}
+function syncLight(){$("lightOut").textContent=$("lightA").value+"°";$("lightYOut").textContent=$("lightE").value+"°";
+  $("intOut").textContent=$("lightI").value;draw3D()}
+["lightA","lightE","lightI"].forEach(function(id){$(id).addEventListener("input",syncLight)});
+segWire($("shapeSeg"),function(b){shape3=b.dataset.shape;draw3D();achieve("spin")});
+segWire($("renderSeg"),function(b){render3=b.dataset.r;draw3D()});
+$("annoTgl").addEventListener("change",draw3D);
+$("spinTgl").addEventListener("change",function(){spinning=this.checked;
+  if(spinning&&!spinId)(function s(){if(!spinning){spinId=null;return}rotY+=.012;draw3D();spinId=requestAnimationFrame(s)})()});
+$("resetView").onclick=function(){rotY=-.5;rotX=.22;draw3D()};
+$("snap3d").onclick=function(){var a=document.createElement("a");
+  a.download="3D光影参考-"+shape3+".png";a.href=c3.toDataURL("image/png");a.click();gain(4,"参考图存好了")};
+var PRESETS=[
+ {n:"画室左侧光",s:"-45° / 35°",a:-45,e:35,i:70},{n:"伦勃朗",s:"-55° / 55°",a:-55,e:55,i:92},
+ {n:"顶光",s:"0° / 78°",a:-8,e:78,i:84},{n:"逆光轮廓",s:"155° / 30°",a:155,e:30,i:96},
+ {n:"阴天散射",s:"低光比",a:-30,e:45,i:30},{n:"舞台聚光",s:"高光比",a:38,e:48,i:100}
+];
+$("presets").innerHTML=PRESETS.map(function(p,i){return '<button type="button" data-i="'+i+'">'+p.n+'<small>'+p.s+'</small></button>'}).join("");
+$("presets").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  var p=PRESETS[+b.dataset.i];$("lightA").value=p.a;$("lightE").value=p.e;$("lightI").value=p.i;syncLight();achieve("spin")});
+var lightAnim=null;
+$("animateBtn").onclick=function(){
+  if(lightAnim){cancelAnimationFrame(lightAnim);lightAnim=null;this.textContent="▶ 光源绕行一周";return}
+  this.textContent="■ 停下光源";var a=-170,self=this;
+  (function step(){a+=1.7;if(a>170){lightAnim=null;self.textContent="▶ 光源绕行一周";gain(5,"看完光源绕行");return}
+    $("lightA").value=a;syncLight();lightAnim=requestAnimationFrame(step)})()};
+(function(){var down=false,lx,ly,moved=0;
+  c3.addEventListener("pointerdown",function(e){down=true;moved=0;lx=e.clientX;ly=e.clientY;c3.setPointerCapture(e.pointerId)});
+  c3.addEventListener("pointermove",function(e){if(!down)return;moved+=Math.abs(e.clientX-lx);
+    rotY+=(e.clientX-lx)*.011;rotX=clamp(rotX+(e.clientY-ly)*.008,-1.1,1.1);lx=e.clientX;ly=e.clientY;draw3D()});
+  ["pointerup","pointercancel"].forEach(function(ev){c3.addEventListener(ev,function(){down=false;if(moved>60)achieve("spin")})});
+})();
+syncLight();
+
+/* find-the-light game */
+var lightTarget=null,lightPenalty=0;
+function drawTargetBall(Adeg,Edeg){
+  var c=$("targetC"),x=c.getContext("2d"),W=c.width,H=c.height;
+  x.fillStyle="#262628";x.fillRect(0,0,W,H);
+  if(Adeg==null){
+    x.strokeStyle="rgba(238,238,235,.3)";x.setLineDash([5,7]);
+    x.beginPath();x.arc(W/2,H/2-8,84,0,7);x.stroke();x.setLineDash([]);
+    x.fillStyle="#8e8e93";x.font="16px 'Noto Sans SC'";x.textAlign="center";
+    x.fillText("点「开一局」",W/2,H/2-2);x.fillText("这里会出现目标光",W/2,H/2+24);x.textAlign="left";return;
+  }
+  var A=Adeg*Math.PI/180,E=Edeg*Math.PI/180;
+  var L=[Math.sin(A)*Math.cos(E),Math.sin(E),Math.cos(A)*Math.cos(E)];
+  var cx=W/2,cy=H/2-10,R=86,floor=cy+R+16;
+  x.strokeStyle="rgba(238,238,235,.18)";x.beginPath();x.moveTo(0,floor);x.lineTo(W,floor);x.stroke();
+  var shX=cx-L[0]*130,shW=74+Math.abs(L[0])*90;
+  var sg=x.createRadialGradient(shX,floor+8,4,shX,floor+8,shW);
+  sg.addColorStop(0,"rgba(0,0,0,.75)");sg.addColorStop(1,"rgba(0,0,0,0)");
+  x.save();x.translate(shX,floor+8);x.scale(1,.16);x.translate(-shX,-(floor+8));
+  x.fillStyle=sg;x.beginPath();x.arc(shX,floor+8,shW,0,7);x.fill();x.restore();
+  /* per-pixel-ish shading in blocks, same model as the 3D lab */
+  var step=3;
+  for(var py=cy-R;py<cy+R;py+=step)for(var px=cx-R;px<cx+R;px+=step){
+    var nx=(px-cx)/R,ny=(cy-py)/R,q=nx*nx+ny*ny;if(q>1)continue;
+    var nz=Math.sqrt(1-q),d=nx*L[0]+ny*L[1]+nz*L[2];
+    var lit=clamp((d+0.12)/1.12,0,1),v=46+(248-46)*Math.pow(lit,1.25);
+    if(d<-0.35)v+=(-d-0.35)*40;
+    v=clamp(v,16,248);
+    x.fillStyle="rgb("+Math.round(v)+","+Math.round(v*.96)+","+Math.round(v*.885)+")";
+    x.fillRect(px,py,step+1,step+1);
+  }
+  x.fillStyle="rgba(238,238,235,.5)";x.font="13px 'IBM Plex Mono'";x.fillText("TARGET",14,22);
+}
+drawTargetBall(null);
+$("lightStart").onclick=function(){
+  lightTarget={a:Math.round(rnd(-150,150)),e:Math.round(rnd(5,72))};lightPenalty=0;
+  drawTargetBall(lightTarget.a,lightTarget.e);
+  $("targetMini").src=$("targetC").toDataURL();$("targetOverlay").style.display="block";
+  var a=lightTarget.a>0?lightTarget.a-130:lightTarget.a+130;
+  $("lightA").value=clamp(a,-170,170);$("lightE").value=lightTarget.e>38?8:68;$("lightI").value=78;syncLight();
+  $("lightSubmit").disabled=false;$("lightHint").disabled=false;
+  $("lightResult").innerHTML="光已经打乱。盯三处：<b>高光在哪、交界线怎么走、投影朝哪伸</b>，调完交卷。";
+  goTo("lab3d");
+};
+$("lightHint").onclick=function(){
+  if(!lightTarget)return;lightPenalty+=10;
+  var a=lightTarget.a;
+  $("lightResult").innerHTML="提示（−10）：光在"+(Math.abs(a)<30?"正前方":Math.abs(a)>120?"形体背后":a<0?"左"+(Math.abs(a)>80?"后":"前")+"方":"右"+(Math.abs(a)>80?"后":"前")+"方")+
+    "，高度"+(lightTarget.e>55?"很高，接近顶光":lightTarget.e>30?"中等，像画室射灯":"很低，投影会拉得很长")+"。";
+};
+$("lightSubmit").onclick=function(){
+  if(!lightTarget)return;
+  var da=Math.abs(+$("lightA").value-lightTarget.a),de=Math.abs(+$("lightE").value-lightTarget.e);
+  var score=Math.max(0,Math.round(100-da*.62-de*.9-lightPenalty));
+  var word=score>=90?"几乎分毫不差。这双眼睛已经能当测光表用了。"
+    :score>=75?"很接近。差的那一点多半在高度——看投影的长度，它对高度最敏感。"
+    :score>=55?"方向对了，火候差点。高光的位置就是光源的镜子，先对高光再对投影。"
+    :"还差得远。记住顺序：高光定方向，投影定高度，交界线来验收。";
+  $("lightResult").innerHTML='<span class="big">'+score+'<small> 分</small></span>　角度差 '+da+'° · 高度差 '+de+'°'+(lightPenalty?" · 提示 −"+lightPenalty:"")+'<br>'+word+
+    '<br><span style="color:#8e8e93">答案：角度 '+lightTarget.a+'°，高度 '+lightTarget.e+'°。已把光搬到答案位置，对照着看一眼。</span>';
+  $("lightA").value=lightTarget.a;$("lightE").value=lightTarget.e;syncLight();
+  $("lightSubmit").disabled=true;$("lightHint").disabled=true;
+  if(record("light",score))$("bestLight").textContent=score;
+  gain(Math.round(score*.6),"找光挑战 "+score+" 分");
+  $("targetOverlay").style.display="none";
+  if(score>=80)achieve("light");
+  lightTarget=null;
+};
+
+/* ================= tones / sampler / games ================= */
+var TONES=[
+ {n:"高光",v:250,use:"留白",pen:["不画","硬橡皮"],pt:"实在画脏了，最后用硬橡皮切小角提出来。",
+  t:"光源在形体上的镜面反射，面积最小、也最亮。处理原则只有一条：留白，千万别画。起稿时就把它的位置圈出来，后面排线绕着它走。"},
+ {n:"亮面",v:216,use:"受光大面",pen:["2H","HB"],pt:"宁可画得空一点，也别和灰面糊成一片。",
+  t:"直接受光的大面。亮面内部其实也有变化，但必须整体压在一个浅灰里。新手最常见的毛病是亮面排线太勤，画着画着整张画就灰了。"},
+ {n:"灰面",v:152,use:"体积战场",pen:["HB","2B","4B"],pt:"排线方向顺着形体走，效果立竿见影。",
+  t:"光线斜着擦过形体的过渡带，是体积感的主战场。灰面的层次决定形体转得圆不圆——球体的灰面宽而缓，立方体几乎没有灰面。"},
+ {n:"暗面",v:56,use:"整块铺",pen:["6B","8B","炭笔"],pt:"交界线压到最深，内部细节全压住。",
+  t:"背光部分，明暗交界线是它最深的边。暗面要整块铺、整块看，里面的细节只能若隐若现。把暗面画得和亮面一样「精彩」，画面马上就碎了。"},
+ {n:"反光",v:98,use:"暗里的亮",pen:["4B","橡皮轻提"],pt:"永远比灰面暗，画亮了体积立刻漏气。",
+  t:"桌面和环境把光弹回暗面形成的一小块亮。它让形体透气、和背景分开，但记住：反光是暗面里的亮，不是亮面。"}
+];
+var toneSel=2;
+function drawTones(){
+  var c=+$("contrast").value/100;$("contrastOut").textContent=$("contrast").value;
+  $("toneBar").innerHTML=TONES.map(function(t,i){
+    var v=i===0?250:clamp(Math.round(132+(t.v-132)*c*1.15),18,250);
+    return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===toneSel)+'" style="background:rgb('+v+','+Math.round(v*.97)+','+Math.round(v*.91)+');color:'+(v>140?"#1d1d1f":"#f4f4f2")+'">'+
+      '<span class="t-no">0'+(i+1)+' · 灰度 '+v+'</span><span class="t-name">'+t.n+'</span><span class="t-use">'+t.use+'</span></button>'}).join("");
+  var t=TONES[toneSel];
+  $("toneTitle").innerHTML=t.n+"<small>"+t.use+"</small>";$("toneText").textContent=t.t;
+  $("tonePencil").innerHTML=t.pen.map(function(p){return '<span class="tagchip" style="font-size:13px;padding:5px 11px;border-color:var(--ink)">'+p+'</span>'}).join("");
+  $("tonePencilTip").textContent=t.pt;
+}
+$("toneBar").addEventListener("click",function(e){var b=e.target.closest("button");if(b){toneSel=+b.dataset.i;drawTones()}});
+$("contrast").addEventListener("input",drawTones);drawTones();
+
+var analysisSrc="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg",cmpLevel="5";
+function applyCmpFilter(){
+  $("cmpTop").style.filter="grayscale(1) contrast(1.1) url(#post"+cmpLevel+")";
+  $("cmpTagL").textContent={2:"黑白 2 阶 · 只剩明暗",3:"三大面 · 亮灰暗",5:"五调子归纳"}[cmpLevel];
+}
+segWire($("levelSeg"),function(b){cmpLevel=b.dataset.l;applyCmpFilter()});
+var CMP_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg","assets/素描石膏教学/4ae146f480652858698b4bed39d989dd.jpg",
+ "assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg","assets/素描石膏教学/2ff42cce7ce2e5b3296411e1faf7abc3.jpg",
+ "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.jpg","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.jpg",
+ "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg"];
+function renderCmpThumbs(){
+  $("cmpThumbs").innerHTML=CMP_IMGS.map(function(s){
+    return '<button type="button" data-s="'+s+'" aria-pressed="'+(s===analysisSrc)+'" aria-label="换一张范画分析"><img loading="lazy" src="'+s+'" alt=""></button>'}).join("");
+}
+$("cmpThumbs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setAnalysis(b.dataset.s,false)});
+function setCmp(p){p=clamp(p,0,100);
+  $("cmpTop").style.clipPath="inset(0 "+(100-p)+"% 0 0)";
+  $("cmpDiv").style.left=p+"%";$("cmpKnob").style.left=p+"%"}
+(function(){var el=$("cmp"),down=false;
+  function move(e){var r=el.getBoundingClientRect();setCmp((e.clientX-r.left)/r.width*100)}
+  el.addEventListener("pointerdown",function(e){down=true;el.setPointerCapture(e.pointerId);move(e)});
+  el.addEventListener("pointermove",function(e){if(down)move(e)});
+  ["pointerup","pointercancel"].forEach(function(ev){el.addEventListener(ev,function(){down=false})});
+})();
+setCmp(50);applyCmpFilter();
+
+var sampleCount=0,sampleReady=false;
+function setAnalysis(src,scroll){
+  analysisSrc=src;$("cmpBase").src=src;$("cmpTop").src=src;
+  if(CMP_IMGS.indexOf(src)<0){CMP_IMGS.unshift(src);CMP_IMGS=CMP_IMGS.slice(0,8)}
+  renderCmpThumbs();
+  var im=new Image();
+  im.onload=function(){
+    var c=$("sampleC"),x=c.getContext("2d"),W=c.width,H=c.height;
+    x.fillStyle="#ededeb";x.fillRect(0,0,W,H);
+    var s=Math.min(W/im.width,H/im.height),w=im.width*s,h=im.height*s;
+    x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+    sampleReady=true;drawHisto(x,W,H,(W-w)/2,(H-h)/2,w,h);
+  };
+  im.src=src;
+  if(scroll)goTo("tones");
+}
+function toneOf(v){
+  return v>232?["高光","留白 / 硬橡皮"]:v>186?["亮面","2H – HB"]:v>122?["灰面","HB – 4B"]:v>76?["反光区 / 深灰","4B – 6B"]:["暗面","6B – 8B / 炭笔"];
+}
+function drawHisto(x,W,H,ox,oy,w,h){
+  var data;
+  try{data=x.getImageData(Math.max(0,ox),Math.max(0,oy),Math.min(w,W),Math.min(h,H)).data}catch(e){return}
+  var bins=new Array(28).fill(0),light=0,mid=0,dark=0,total=0,sum=0;
+  for(var i=0;i<data.length;i+=16){
+    var v=data[i]*.299+data[i+1]*.587+data[i+2]*.114;
+    bins[Math.min(27,Math.floor(v/256*28))]++;total++;sum+=v;
+    if(v>178)light++;else if(v>104)mid++;else dark++;
+  }
+  var c=$("histoC"),g=c.getContext("2d"),cw=c.width,ch=c.height;
+  g.clearRect(0,0,cw,ch);
+  var max=Math.max.apply(null,bins)||1,bw=cw/28;
+  bins.forEach(function(b,i){
+    var v=Math.round(i/27*235+12),bh=b/max*(ch-34);
+    g.fillStyle="rgb("+v+","+Math.round(v*.96)+","+Math.round(v*.9)+")";
+    g.fillRect(i*bw+1,ch-22-bh,bw-2,bh);
+    g.strokeStyle="rgba(29,29,31,.35)";g.strokeRect(i*bw+1,ch-22-bh,bw-2,bh);
+  });
+  g.fillStyle="#83848a";g.font="14px 'IBM Plex Mono'";
+  g.fillText("暗",4,ch-4);g.fillText("明暗直方图",cw/2-44,ch-4);g.fillText("亮",cw-22,ch-4);
+  var pl=Math.round(light/total*100),pm=Math.round(mid/total*100),pd=100-pl-pm,avg=Math.round(sum/total);
+  $("histoRead").innerHTML='<div class="meter" style="height:13px"><i style="width:'+pl+'%;background:#e2e2de"></i><i style="width:'+pm+'%;background:#8b8b8e"></i><i style="width:'+pd+'%;background:#2c2c2e"></i></div>'+
+    '<div class="kv" style="margin-top:5px"><span>亮 / 灰 / 暗</span><b>'+pl+'% · '+pm+'% · '+pd+'%</b></div>'+
+    '<div class="kv"><span>平均灰度</span><b>'+avg+' / 255</b></div>';
+  $("histoTip").innerHTML=pd>42?"<b>低调画面。</b>暗部占了四成以上，亮部被衬得格外跳。临摹时先把这块大暗铺整，别一上来就抠高光。"
+    :pl>42?"<b>高调画面。</b>大面积是亮的，暗面虽小却定生死——暗面压不实，整张画就飘。"
+    :pm>52?"<b>灰面唱主角。</b>中间调过半，说明光比较柔、过渡丰富。最难画的正是这种：灰面内部要分出三层，又不能跳出大关系。"
+    :"<b>黑白灰比较均衡。</b>三大面各占一块，是最适合练大关系的类型——先用上面的「三大面」扫一遍再动笔。";
+}
+$("sampleC").addEventListener("pointerdown",function(e){
+  if(!sampleReady)return;
+  var c=this,r=c.getBoundingClientRect();
+  var px=Math.floor((e.clientX-r.left)*c.width/r.width),py=Math.floor((e.clientY-r.top)*c.height/r.height);
+  var x=c.getContext("2d"),d;
+  try{d=x.getImageData(clamp(px-3,0,c.width-7),clamp(py-3,0,c.height-7),7,7).data}catch(err){return}
+  var R=0,G=0,B=0,n=d.length/4;
+  for(var i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
+  R=Math.round(R/n);G=Math.round(G/n);B=Math.round(B/n);
+  var v=Math.round(R*.299+G*.587+B*.114),t=toneOf(v);
+  $("sampleSw").style.background="rgb("+R+","+G+","+B+")";
+  $("sampleVal").textContent=v;$("sampleVal").style.color=v>140?"#1d1d1f":"#f4f4f2";
+  $("sampleTone").textContent=t[0];$("sampleGray").textContent=v+" / 255";$("samplePen").textContent=t[1];
+  x.strokeStyle="#ac3a28";x.lineWidth=2.4;
+  x.beginPath();x.arc(px,py,13,0,7);x.stroke();
+  x.beginPath();x.moveTo(px-20,py);x.lineTo(px-8,py);x.moveTo(px+8,py);x.lineTo(px+20,py);
+  x.moveTo(px,py-20);x.lineTo(px,py-8);x.moveTo(px,py+8);x.lineTo(px,py+20);x.stroke();
+  sampleCount++;if(sampleCount===8)achieve("sample");
+});
+setAnalysis(analysisSrc,false);
+
+/* memory gray game */
+var grayTarget=null,grayPenalty=0,grayTimer=null;
+function paintGray(id,v,label){
+  var el=$(id);
+  el.style.background=v==null?"repeating-linear-gradient(-55deg,#2c2c2e 0 9px,#3a3a3c 9px 18px)":"rgb("+v+","+Math.round(v*.97)+","+Math.round(v*.92)+")";
+  el.innerHTML="<span>"+label+"</span>";
+}
+paintGray("grayTarget",null,"还没开始");paintGray("grayMine",128,"你调的 128");
+$("grayRange").addEventListener("input",function(){
+  $("grayOut").textContent=this.value;paintGray("grayMine",+this.value,"你调的 "+this.value)});
+$("grayStart").onclick=function(){
+  clearTimeout(grayTimer);grayTarget=Math.round(rnd(24,238));grayPenalty=0;
+  paintGray("grayTarget",grayTarget,"记住它…");
+  $("graySubmit").disabled=true;$("grayPeek").disabled=true;
+  $("grayResult").innerHTML="盯住它。想想它在五调子里排第几、离纯黑和纯白各有多远。";
+  grayTimer=setTimeout(function(){
+    paintGray("grayTarget",null,"盖住了 · 凭记忆调");
+    $("graySubmit").disabled=false;$("grayPeek").disabled=false;
+    $("grayResult").innerHTML="好了，拖滑块把那个灰找回来。";
+  },2500);
+};
+$("grayPeek").onclick=function(){
+  if(grayTarget==null)return;grayPenalty+=15;
+  paintGray("grayTarget",grayTarget,"就看一眼");
+  setTimeout(function(){if(grayTarget!=null)paintGray("grayTarget",null,"盖住了 · 凭记忆调")},700);
+};
+$("graySubmit").onclick=function(){
+  if(grayTarget==null)return;
+  var mine=+$("grayRange").value,diff=Math.abs(mine-grayTarget);
+  var score=Math.max(0,100-diff*2-grayPenalty);
+  paintGray("grayTarget",grayTarget,"目标 "+grayTarget);
+  $("grayResult").innerHTML='<span class="big">'+score+'<small> 分</small></span>　误差 '+diff+' 个灰度'+(grayPenalty?" · 偷看 −"+grayPenalty:"")+'<br>'+
+    (diff<=6?"眼睛是校准过的。画的时候你对灰度的记忆就该是这个精度。"
+     :diff<=16?"很接近，误差在半支铅笔之内。":diff<=34?"方向对，差了大概一个笔号。下次记灰时先给它找邻居：比交界线亮多少、比高光暗多少。"
+     :"记串了。诀窍不是记「这个灰」，是记它在黑白之间的位置比例。");
+  $("graySubmit").disabled=true;$("grayPeek").disabled=true;
+  if(record("gray",score))$("bestGray").textContent=score;
+  gain(Math.round(score*.4),"记灰度 "+score+" 分");
+  if(diff<=12)achieve("gray");
+  grayTarget=null;
+};
+
+/* tone sorting game */
+var sortVals=[],sortSel=null,sortStreak=0,sortTries=0;
+function newSort(){
+  var base=rnd(.72,1.12);
+  var vals=TONES.map(function(t){return {n:t.n,v:clamp(Math.round(132+(t.v-132)*base),16,252)}});
+  do{sortVals=shuffle(vals)}while(sortVals.every(function(x,i,a){return i===0||a[i-1].v>x.v}));
+  sortSel=null;sortTries=0;
+  $("sortInfo").textContent="光比 "+Math.round(base*100)+"%";
+  $("sortResult").textContent="从最亮排到最暗。拖拽，或者先点一块、再点另一块交换。";
+  renderSort(false);
+}
+function renderSort(reveal){
+  $("sortRow").innerHTML=sortVals.map(function(x,i){
+    return '<button type="button" draggable="true" data-i="'+i+'" class="'+(sortSel===i?"sel":"")+'" aria-label="灰块 '+(i+1)+'" style="background:rgb('+x.v+','+Math.round(x.v*.97)+','+Math.round(x.v*.91)+')">'+
+      (reveal?"<span>"+x.n+"</span>":"")+"</button>"}).join("");
+}
+$("sortRow").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var i=+b.dataset.i;
+  if(sortSel==null){sortSel=i}
+  else if(sortSel===i){sortSel=null}
+  else{var t=sortVals[sortSel];sortVals[sortSel]=sortVals[i];sortVals[i]=t;sortSel=null}
+  renderSort(false);
+});
+$("sortRow").addEventListener("dragstart",function(e){
+  var b=e.target.closest("button");if(b)e.dataTransfer.setData("text/plain",b.dataset.i)});
+$("sortRow").addEventListener("dragover",function(e){e.preventDefault()});
+$("sortRow").addEventListener("drop",function(e){
+  e.preventDefault();var b=e.target.closest("button");if(!b)return;
+  var from=+e.dataTransfer.getData("text/plain"),to=+b.dataset.i;
+  if(isNaN(from)||from===to)return;
+  var item=sortVals.splice(from,1)[0];sortVals.splice(to,0,item);sortSel=null;renderSort(false);
+});
+$("sortShuffle").onclick=newSort;
+$("sortCheck").onclick=function(){
+  sortTries++;
+  var ok=sortVals.every(function(x,i,a){return i===0||a[i-1].v>x.v});
+  if(ok){
+    renderSort(true);sortStreak++;
+    $("bestSort").textContent=Math.max(+$("bestSort").textContent||0,sortStreak);
+    record("sort",sortStreak);
+    $("sortResult").innerHTML="<b>排对了"+(sortTries===1?"，还是一次过":"")+"。</b>连对 "+sortStreak+" 局。反光卡在灰面和暗面之间，这个顺序记进肌肉里，画暗部就不会漏气。";
+    gain(sortTries===1?30:16,"调子排队成功");
+    if(sortTries===1)achieve("sort");
+    setTimeout(newSort,2400);
+  }else{
+    var wrong=0;sortVals.forEach(function(x,i,a){if(i&&a[i-1].v<x.v)wrong++});
+    sortStreak=0;
+    $("sortResult").innerHTML="还有 <b>"+wrong+" 处</b>顺序反了。眯起眼睛再看——最容易错的是反光，它比你想的暗。";
+  }
+};
+newSort();
+
+/* ================= hatching studio ================= */
+var pad=$("pad"),px=pad.getContext("2d"),gc=$("guideC"),gx=gc.getContext("2d");
+var PW=1080,PH=740,alpha=.42,grain=1,tool="pencil",guideKind="sphere";
+var undoStack=[],redoStack=[],strokes=0,padStart=Date.now(),padClock=null;
+function drawGuide(){
+  gx.clearRect(0,0,PW,PH);gx.strokeStyle="rgba(122,115,101,.6)";gx.lineWidth=1.5;
+  gx.fillStyle="rgba(90,82,68,.9)";gx.font="15px 'IBM Plex Mono'";
+  function line(a,b){gx.beginPath();gx.moveTo(a[0],a[1]);gx.lineTo(b[0],b[1]);gx.stroke()}
+  function dash(fn){gx.setLineDash([5,7]);fn();gx.setLineDash([])}
+  if(guideKind==="grid"){
+    gx.strokeRect(46,42,PW-92,PH-84);
+    for(var i=1;i<4;i++)line([46+i*(PW-92)/4,42],[46+i*(PW-92)/4,PH-42]);
+    line([46,PH/2],[PW-46,PH/2]);
+    ["浅灰 · 平行线","中灰 · 加密","深灰 · 交叉","渐变 · 浅→深","留白高光","顺形排线","炭笔颗粒","自由"].forEach(function(s,i){
+      gx.fillText(s,62+(i%4)*(PW-92)/4,74+Math.floor(i/4)*(PH/2-20))});
+  }else if(guideKind==="sphere"){
+    gx.beginPath();gx.arc(460,352,252,0,7);gx.stroke();
+    dash(function(){gx.beginPath();gx.ellipse(460,352,92,252,0,0,7);gx.stroke();
+      gx.beginPath();gx.ellipse(460,352,252,74,0,0,7);gx.stroke()});
+    gx.beginPath();gx.ellipse(650,638,262,32,0,0,7);gx.stroke();
+    gx.fillText("光 ↘ 自左上",120,82);gx.fillText("投影",900,656);gx.fillText("高光留白",300,180);
+    line([150,104],[258,186]);
+    dash(function(){gx.beginPath();gx.arc(360,220,44,0,7);gx.stroke()});
+  }else if(guideKind==="cube"){
+    var A=[310,226],B=[590,152],C=[810,246],D=[530,330],h=312;
+    [A,B,C,D].forEach(function(p,i,arr){line(p,arr[(i+1)%4]);line(p,[p[0],p[1]+h])});
+    [A,B,C,D].forEach(function(p,i,arr){line([p[0],p[1]+h],[arr[(i+1)%4][0],arr[(i+1)%4][1]+h])});
+    gx.fillText("顶面 · 亮",520,222);gx.fillText("左面 · 灰",348,452);gx.fillText("右面 · 暗",644,472);
+    gx.beginPath();gx.ellipse(680,668,300,26,0,0,7);gx.stroke();
+  }else if(guideKind==="still"){
+    /* vase */
+    gx.beginPath();
+    gx.moveTo(392,150);gx.bezierCurveTo(380,220,330,250,318,330);
+    gx.bezierCurveTo(304,440,340,560,386,600);gx.lineTo(514,600);
+    gx.bezierCurveTo(560,560,596,440,582,330);gx.bezierCurveTo(570,250,520,220,508,150);gx.stroke();
+    gx.beginPath();gx.ellipse(450,150,58,15,0,0,7);gx.stroke();
+    dash(function(){line([450,120],[450,620])});
+    /* apple */
+    gx.beginPath();gx.arc(700,540,82,0,7);gx.stroke();
+    gx.beginPath();gx.moveTo(700,462);gx.quadraticCurveTo(716,420,748,404);gx.stroke();
+    /* book */
+    line([120,600],[330,556]);line([330,556],[360,612]);line([360,612],[150,656]);line([150,656],[120,600]);
+    line([120,600],[120,628]);line([120,628],[150,684]);line([150,684],[360,640]);line([360,640],[360,612]);
+    /* drape + horizon */
+    line([40,604],[1040,604]);
+    gx.beginPath();gx.moveTo(780,604);gx.bezierCurveTo(840,560,880,650,940,612);gx.bezierCurveTo(980,588,1010,620,1040,606);gx.stroke();
+    gx.fillText("主体 · 陶罐",408,110);gx.fillText("苹果",676,388);gx.fillText("书 · 压暗角",140,540);gx.fillText("衬布褶皱",856,560);
+  }else if(guideKind==="head"){
+    gx.beginPath();gx.ellipse(540,330,196,258,0,0,7);gx.stroke();
+    line([470,560],[458,680]);line([610,560],[622,680]);line([370,700],[710,700]);
+    [150,300,440,588].forEach(function(y,i){dash(function(){line([300,y],[780,y])});
+      gx.fillText(["发际线","眉弓","鼻底","下巴"][i],792,y+5)});
+    dash(function(){line([540,60],[540,620])});
+    gx.beginPath();gx.ellipse(468,338,42,16,0,0,7);gx.stroke();
+    gx.beginPath();gx.ellipse(612,338,42,16,0,0,7);gx.stroke();
+    line([540,340],[522,440]);line([522,440],[562,440]);
+    gx.beginPath();gx.ellipse(540,512,56,15,0,0,7);gx.stroke();
+    gx.fillText("三庭等分 · 先定骨点再画五官",360,46);
+  }
+  if($("ninthsTgl").checked){
+    gx.strokeStyle="rgba(172,58,40,.55)";gx.lineWidth=1.2;
+    [PW/3,PW*2/3].forEach(function(x){line([x,0],[x,PH])});
+    [PH/3,PH*2/3].forEach(function(y){line([0,y],[PW,y])});
+    [[PW/3,PH/3],[PW*2/3,PH/3],[PW/3,PH*2/3],[PW*2/3,PH*2/3]].forEach(function(p){
+      gx.beginPath();gx.arc(p[0],p[1],7,0,7);gx.stroke()});
+  }
+}
+segWire($("guideSeg"),function(b){guideKind=b.dataset.g;drawGuide()});
+segWire($("toolSeg"),function(b){tool=b.dataset.t;
+  toast({pencil:"铅笔 · 自由排线",hatch:"排线刷 · 一笔出平行线束",line:"拉直线 · 按住拖到终点松手",blend:"纸擦笔 · 把铅粉揉开"}[tool])});
+segWire($("grades"),function(b){alpha=+b.dataset.a;grain=+b.dataset.g});
+$("ninthsTgl").addEventListener("change",drawGuide);
+$("brush").addEventListener("input",function(){$("brushOut").textContent=this.value});
+$("press").addEventListener("input",function(){$("pressOut").textContent=this.value+"%"});
+function hatchSync(){$("hatchOut").textContent=$("hatchA").value+"° · "+$("hatchS").value+"px"}
+$("hatchA").addEventListener("input",hatchSync);$("hatchS").addEventListener("input",hatchSync);
+
+function pushUndo(){undoStack.push(pad.toDataURL());if(undoStack.length>26)undoStack.shift();redoStack=[]}
+function restore(src){var im=new Image();im.onload=function(){px.clearRect(0,0,PW,PH);px.drawImage(im,0,0);updatePadStats()};im.src=src}
+$("undoBtn").onclick=function(){var s=undoStack.pop();if(!s)return;redoStack.push(pad.toDataURL());restore(s)};
+$("redoBtn").onclick=function(){var s=redoStack.pop();if(!s)return;undoStack.push(pad.toDataURL());restore(s)};
+$("clearBtn").onclick=function(){pushUndo();px.clearRect(0,0,PW,PH);strokes=0;padStart=Date.now();updatePadStats()};
+$("saveBtn").onclick=function(){
+  var out=document.createElement("canvas");out.width=PW;out.height=PH;var o=out.getContext("2d");
+  o.fillStyle="#fdfdfc";o.fillRect(0,0,PW,PH);o.drawImage(gc,0,0);o.drawImage(pad,0,0);
+  o.fillStyle="#ac3a28";o.font="16px 'IBM Plex Mono'";o.fillText("SKETCH LAB · "+strokes+" 笔",22,PH-18);
+  var a=document.createElement("a");a.download="排线练习.png";a.href=out.toDataURL("image/png");a.click();gain(5,"练习图下载好了")};
+
+var linePreview=null;
+(function(){
+  var down=false,last=null,start=null,snapshot=null;
+  function pos(e){var r=pad.getBoundingClientRect();
+    return [(e.clientX-r.left)*PW/r.width,(e.clientY-r.top)*PH/r.height]}
+  function strokeSeg(a,b){
+    var w=+$("brush").value,pr=+$("press").value/100;
+    px.lineCap="round";px.lineJoin="round";
+    if(alpha===0&&tool!=="blend"){
+      px.globalCompositeOperation="destination-out";px.strokeStyle="rgba(0,0,0,.92)";px.lineWidth=w*4;
+      px.beginPath();px.moveTo(a[0],a[1]);px.lineTo(b[0],b[1]);px.stroke();
+      px.globalCompositeOperation="source-over";return;
+    }
+    if(tool==="blend"){
+      /* smudge: lift a patch and drag it along, softened */
+      var r=Math.max(14,w*5);
+      px.save();px.globalAlpha=.34;px.filter="blur(3px)";
+      px.drawImage(pad,b[0]-r,b[1]-r,r*2,r*2,b[0]-r+(b[0]-a[0])*.7,b[1]-r+(b[1]-a[1])*.7,r*2,r*2);
+      px.restore();return;
+    }
+    if(tool==="hatch"){
+      var ang=+$("hatchA").value*Math.PI/180,sp=+$("hatchS").value,n=5;
+      var dx=Math.cos(ang+Math.PI/2),dy=Math.sin(ang+Math.PI/2);
+      for(var k=-n;k<=n;k++){
+        px.strokeStyle="rgba(24,21,17,"+clamp(alpha*pr*.82,0,.96).toFixed(3)+")";
+        px.lineWidth=Math.max(.8,w*.62);
+        px.beginPath();
+        px.moveTo(a[0]+dx*k*sp,a[1]+dy*k*sp);px.lineTo(b[0]+dx*k*sp,b[1]+dy*k*sp);px.stroke();
+      }
+      return;
+    }
+    for(var i=0;i<grain;i++){
+      var o=grain>1?(Math.random()-.5)*w*1.7:0,o2=grain>1?(Math.random()-.5)*w*1.7:0;
+      px.strokeStyle="rgba(24,21,17,"+clamp(alpha*pr*(grain>2?.34:.82)+Math.random()*.07,0,.97).toFixed(3)+")";
+      px.lineWidth=Math.max(.7,w*(grain>2?.55:1)*(.82+Math.random()*.36));
+      px.beginPath();px.moveTo(a[0]+o,a[1]+o2);px.lineTo(b[0]+o,b[1]+o2);px.stroke();
+    }
+  }
+  pad.addEventListener("pointerdown",function(e){
+    pushUndo();down=true;last=pos(e);start=last;
+    if(tool==="line")snapshot=pad.toDataURL();
+    pad.setPointerCapture(e.pointerId);
+    if(!padClock)padClock=setInterval(function(){$("stTime").textContent=fmtTime((Date.now()-padStart)/1000)},1000);
+  });
+  pad.addEventListener("pointermove",function(e){
+    if(!down)return;var p=pos(e);
+    if(tool==="line"){
+      var im=new Image();
+      im.onload=function(){px.clearRect(0,0,PW,PH);px.drawImage(im,0,0);
+        var w=+$("brush").value,pr=+$("press").value/100;
+        px.lineCap="round";
+        px.strokeStyle=alpha===0?"rgba(172,58,40,.7)":"rgba(24,21,17,"+clamp(alpha*pr,0,.97)+")";
+        px.lineWidth=Math.max(.8,w);
+        px.beginPath();px.moveTo(start[0],start[1]);px.lineTo(p[0],p[1]);px.stroke();
+        px.fillStyle="#ac3a28";px.beginPath();px.arc(p[0],p[1],5,0,7);px.fill();
+        px.font="15px 'IBM Plex Mono'";
+        px.fillText(Math.round(Math.hypot(p[0]-start[0],p[1]-start[1]))+"px · "+Math.round(Math.atan2(p[1]-start[1],p[0]-start[0])*180/Math.PI)+"°",p[0]+14,p[1]-10);
+      };
+      im.src=snapshot;last=p;return;
+    }
+    strokeSeg(last,p);last=p;
+  });
+  function end(e){
+    if(!down)return;down=false;strokes++;
+    if(strokes===100)achieve("draw");
+    updatePadStats();
+  }
+  pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);
+})();
+
+function padCells(cols,rows){
+  var t=document.createElement("canvas");t.width=cols;t.height=rows;
+  var x=t.getContext("2d");x.drawImage(pad,0,0,cols,rows);
+  var d=x.getImageData(0,0,cols,rows).data,out=[];
+  for(var i=0;i<cols*rows;i++)out.push(d[i*4+3]/255);
+  return out;
+}
+function updatePadStats(){
+  $("stStrokes").textContent=strokes;
+  var cells=padCells(72,50);
+  var covered=cells.filter(function(v){return v>.035}).length/cells.length;
+  $("stCover").textContent=Math.round(covered*100)+"%";
+  var mx=Math.max.apply(null,cells);
+  $("stDark").textContent=mx<.04?"—":mx<.3?"浅灰":mx<.55?"中灰":mx<.8?"深灰":"近黑";
+}
+drawGuide();updatePadStats();
+
+/* reference underlay */
+var REF_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg","assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg",
+ "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg","assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.jpg",
+ "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.jpg","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.jpg"];
+function renderRefThumbs(active){
+  $("refThumbs").innerHTML=REF_IMGS.map(function(s){
+    return '<button type="button" data-s="'+s+'" aria-pressed="'+(s===active)+'" aria-label="垫这张范画"><img loading="lazy" src="'+s+'" alt=""></button>'}).join("")+
+    '<button type="button" data-s="" aria-pressed="'+(!active)+'" style="font-size:11px;color:var(--mute)">撤掉</button>';
+}
+function setReference(src,scroll){
+  if(src&&REF_IMGS.indexOf(src)<0){REF_IMGS.unshift(src);REF_IMGS=REF_IMGS.slice(0,7)}
+  $("refImg").src=src||"";
+  $("refOp").value=src?38:0;$("refImg").style.opacity=src?.38:0;$("refOut").textContent=(src?38:0)+"%";
+  renderRefThumbs(src);
+  if(scroll){goTo("draw");toast("范画已垫在纸下 · <b>透明度在右栏调</b>")}
+}
+$("refThumbs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setReference(b.dataset.s,false)});
+$("refOp").addEventListener("input",function(){$("refImg").style.opacity=this.value/100;$("refOut").textContent=this.value+"%"});
+renderRefThumbs("");
+
+/* hatching challenge scoring */
+var chalKind="uniform",chalTimer=null,chalLeft=60,chalRunning=false;
+segWire($("chalSeg"),function(b){
+  chalKind=b.dataset.c;
+  var msg={uniform:"把整张纸排成一块均匀的中灰。线要平行、间距一致，不许有一块突然跳出来。",
+    gradient:"左边几乎是白纸，往右一层层压深到近黑。中间不许有台阶，要像坡一样顺。",
+    sphere:"切到球体底稿：左上留高光，交界线压最深，暗面整块，投影别忘。"}[chalKind];
+  $("chalMsg").textContent=msg;
+  if(chalKind==="sphere"){guideKind="sphere";drawGuide();
+    Array.prototype.forEach.call($("guideSeg").querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.dataset.g==="sphere"?"true":"false")})}
+  if(chalKind!=="sphere"&&guideKind!=="none"){guideKind="none";drawGuide();
+    Array.prototype.forEach.call($("guideSeg").querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.dataset.g==="none"?"true":"false")})}
+});
+document.querySelectorAll(".chalbox [data-t]").forEach(function(b){
+  b.addEventListener("click",function(){
+    clearInterval(chalTimer);chalLeft=+b.dataset.t;chalRunning=true;
+    pushUndo();px.clearRect(0,0,PW,PH);strokes=0;padStart=Date.now();updatePadStats();
+    $("chalMsg").innerHTML="<b>开表了。</b>纸已清空，手腕放松，线两头轻中间实。";
+    function show(){$("timerText").textContent=fmtTime(chalLeft);
+      $("timerText").classList.toggle("warn",chalLeft<=10)}
+    show();
+    chalTimer=setInterval(function(){chalLeft--;show();
+      if(chalLeft<=0){clearInterval(chalTimer);chalRunning=false;beep();scoreHatch(true)}},1000);
+  });
+});
+var audioCtx=null;
+function beep(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    [0,.16].forEach(function(t){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.frequency.value=880;o.type="sine";g.gain.setValueAtTime(.12,audioCtx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+t+.14);
+      o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+t);o.stop(audioCtx.currentTime+t+.16);
+    });
+  }catch(e){}
+}
+function scoreHatch(auto){
+  clearInterval(chalTimer);chalRunning=false;$("timerText").classList.remove("warn");
+  var C=36,R=25,cells=padCells(C,R);
+  var covered=cells.filter(function(v){return v>.035}).length/cells.length;
+  var mean=cells.reduce(function(a,b){return a+b},0)/cells.length;
+  if(covered<.04){
+    $("chalMsg").innerHTML="<b>纸上几乎是空的。</b>先点时长开表，大胆排满——评分需要真笔迹。";return;
+  }
+  var parts=[],score=0;
+  if(chalKind==="uniform"){
+    var inked=cells.filter(function(v){return v>.035});
+    var m=inked.reduce(function(a,b){return a+b},0)/(inked.length||1);
+    var sd=Math.sqrt(inked.reduce(function(a,v){return a+(v-m)*(v-m)},0)/(inked.length||1));
+    var cv=m?sd/m:1;
+    var covS=clamp(covered/.92,0,1)*38, uniS=clamp(1-cv*1.25,0,1)*42, denS=clamp(1-Math.abs(m-.3)*1.7,0,1)*20;
+    score=Math.round(covS+uniS+denS);
+    parts=[["铺满程度",Math.round(covered*100)+"%",covS,38],["均匀度","波动 "+Math.round(cv*100)+"%",uniS,42],["灰度火候","平均 "+m.toFixed(2),denS,20]];
+  }else if(chalKind==="gradient"){
+    var cols=[];for(var x=0;x<C;x++){var s=0;for(var y=0;y<R;y++)s+=cells[y*C+x];cols.push(s/R)}
+    var mono=0;for(var i=1;i<C;i++)if(cols[i]>=cols[i-1]-.035)mono++;
+    var range=cols.slice(-5).reduce(function(a,b){return a+b},0)/5-cols.slice(0,5).reduce(function(a,b){return a+b},0)/5;
+    var covS2=clamp(covered/.8,0,1)*26, monoS=mono/(C-1)*40, rangeS=clamp(range/.38,0,1)*34;
+    score=Math.round(covS2+monoS+rangeS);
+    parts=[["铺满程度",Math.round(covered*100)+"%",covS2,26],["渐变顺滑",Math.round(mono/(C-1)*100)+"% 的列在变深",monoS,40],["黑白跨度",range.toFixed(2),rangeS,34]];
+  }else{
+    function region(x0,x1,y0,y1){var s=0,n=0;
+      for(var y=Math.floor(y0*R);y<y1*R;y++)for(var x=Math.floor(x0*C);x<x1*C;x++){s+=cells[y*C+x];n++}
+      return n?s/n:0}
+    var hi=region(.26,.4,.2,.36),left=region(.16,.36,.34,.66),right=region(.48,.68,.34,.7),
+        shadow=region(.48,.86,.8,.92),outside=region(.02,.12,.05,.95);
+    var hiS=clamp(1-hi*2.6,0,1)*24, volS=clamp((right-left)/.22,0,1)*34,
+        darkS=clamp(right/.3,0,1)*20, shS=clamp(shadow/.2,0,1)*14, cleanS=clamp(1-outside*2.4,0,1)*8;
+    score=Math.round(hiS+volS+darkS+shS+cleanS);
+    parts=[["高光留白","灰度 "+hi.toFixed(2),hiS,24],["体积（右深左浅）","差 "+(right-left).toFixed(2),volS,34],
+           ["暗面压实",right.toFixed(2),darkS,20],["投影",shadow.toFixed(2),shS,14],["纸面干净",outside.toFixed(2),cleanS,8]];
+  }
+  score=clamp(score,0,100);
+  var word=score>=86?"这张可以贴墙上了。手稳、关系准、纸面还干净。"
+    :score>=70?"很像样。退远眯眼看，挑最跳的那一块再压一层就齐了。"
+    :score>=50?"骨架对了，火候差点。多半是没铺满或者暗面不敢压——软铅换上，别心疼纸。"
+    :"先别追求细。把笔放平、用排线刷大面积铺，关系出来了再收。";
+  $("chalMsg").innerHTML=(auto?"<b>时间到，自动交卷。</b>":"")+
+    '<div><span class="big">'+score+'<small> 分</small></span>　'+strokes+' 笔 · 覆盖 '+Math.round(covered*100)+'%</div>'+
+    parts.map(function(p){
+      return '<div class="propbar" style="grid-template-columns:112px 1fr 62px"><span>'+p[0]+'</span>'+
+        '<span class="meter"><i style="width:'+clamp(p[2]/p[3]*100,0,100)+'%;background:var(--red)"></i></span><b>'+p[1]+'</b></div>'}).join("")+
+    '<p style="margin:8px 0 0">'+word+'</p>';
+  if(record("hatch",score))$("bestHatch").textContent=score;
+  gain(Math.round(score*.7),"排线交卷 "+score+" 分");
+  if(score>=70)achieve("hatch");
+}
+$("chalSubmit").onclick=function(){scoreHatch(false)};
+
+/* ================= perspective ================= */
+var pc=$("perspC"),pp=pc.getContext("2d"),pmode=1,vp=[520,322],vpL=[92,322],vpR=[948,322];
+var vpGame=false,vpGuess=null;
+function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function line2(a,b){pp.beginPath();pp.moveTo(a[0],a[1]);pp.lineTo(b[0],b[1]);pp.stroke()}
+function drawPersp(){
+  var W=1040,H=664,aux=$("auxTgl").checked||vpGame;
+  pp.fillStyle="#e9e9e6";pp.fillRect(0,0,W,H);
+  if($("gridTgl").checked){
+    pp.strokeStyle="rgba(122,115,101,.15)";pp.lineWidth=1;
+    for(var i=0;i<=W;i+=52)line2([i,0],[i,H]);
+    for(var j=0;j<=H;j+=52)line2([0,j],[W,j]);
+  }
+  var horizon=pmode===1?vp[1]:vpL[1];
+  if(pmode===1){
+    var outer=[[74,58],[966,58],[966,608],[74,608]],t=.58;
+    var inner=outer.map(function(p){return lerp(p,vp,t)});
+    pp.fillStyle="#d8d8d3";pp.beginPath();
+    pp.moveTo(outer[3][0],outer[3][1]);pp.lineTo(outer[2][0],outer[2][1]);
+    pp.lineTo(inner[2][0],inner[2][1]);pp.lineTo(inner[3][0],inner[3][1]);pp.closePath();pp.fill();
+    pp.fillStyle="#c9c9c4";pp.beginPath();
+    pp.moveTo(outer[0][0],outer[0][1]);pp.lineTo(inner[0][0],inner[0][1]);
+    pp.lineTo(inner[3][0],inner[3][1]);pp.lineTo(outer[3][0],outer[3][1]);pp.closePath();pp.fill();
+    pp.fillStyle="#f4f4f1";pp.fillRect(inner[0][0],inner[0][1],inner[1][0]-inner[0][0],inner[2][1]-inner[0][1]);
+    if(aux){pp.strokeStyle="rgba(172,58,40,.42)";pp.lineWidth=1;
+      for(var k=0;k<=10;k++){line2([74+89.2*k,608],vp);line2([74+89.2*k,58],vp)}
+      [150,250,350,450,540].forEach(function(y){line2([74,y],vp);line2([966,y],vp)})}
+    pp.strokeStyle="rgba(29,29,31,.45)";pp.lineWidth=1.2;
+    [.16,.32,.45].forEach(function(q){var r=outer.map(function(p){return lerp(p,vp,q)});
+      pp.strokeRect(r[0][0],r[0][1],r[1][0]-r[0][0],r[2][1]-r[0][1])});
+    var wx=inner[0][0]+(inner[1][0]-inner[0][0])*.56,wy=inner[0][1]+26,ww=(inner[1][0]-inner[0][0])*.32,wh=(inner[2][1]-inner[0][1])*.52;
+    pp.fillStyle="#c8c8c3";pp.fillRect(wx,wy,ww,wh);
+    pp.strokeStyle="#1d1d1f";pp.lineWidth=2;pp.strokeRect(wx,wy,ww,wh);
+    line2([wx+ww/2,wy],[wx+ww/2,wy+wh]);line2([wx,wy+wh/2],[wx+ww,wy+wh/2]);
+    var d1=lerp([74,608],vp,.3),d2=lerp([74,608],vp,.52),d3=lerp([74,190],vp,.52),d4=lerp([74,190],vp,.3);
+    pp.fillStyle="rgba(29,29,31,.18)";pp.beginPath();pp.moveTo(d1[0],d1[1]);
+    [d2,d3,d4].forEach(function(p){pp.lineTo(p[0],p[1])});pp.closePath();pp.fill();pp.stroke();
+    /* a table in the room, all edges obeying the VP */
+    var t1=lerp([560,608],vp,.24),t2=lerp([860,608],vp,.24),t3=lerp([860,608],vp,.5),t4=lerp([560,608],vp,.5);
+    function up(p,h){return [p[0],p[1]-h]}
+    pp.fillStyle="#b2b2ad";pp.beginPath();pp.moveTo(up(t1,86)[0],up(t1,86)[1]);
+    [up(t2,86),up(t3,58),up(t4,58)].forEach(function(p){pp.lineTo(p[0],p[1])});pp.closePath();pp.fill();
+    pp.strokeStyle="#1d1d1f";pp.lineWidth=1.8;pp.stroke();
+    [[t1,86],[t2,86],[t3,58],[t4,58]].forEach(function(x){line2(x[0],up(x[0],x[1]))});
+    pp.strokeStyle="#1d1d1f";pp.lineWidth=2.5;
+    outer.forEach(function(p,i){line2(p,inner[i])});
+    pp.strokeRect(74,58,892,550);
+    pp.strokeRect(inner[0][0],inner[0][1],inner[1][0]-inner[0][0],inner[2][1]-inner[0][1]);
+    if(!vpGame)$("perspTip").innerHTML="<b>一点透视：</b>正对一面墙时，所有往深处走的平行线都汇到同一个消失点。把红点拖到边缘试试——屋子立刻歪给你看，这就是消失点别放太偏的原因。桌子、门、窗全都得听它的话。";
+  }else{
+    var ex=520,top=[ex,126],bot=[ex,592];
+    function onLine(a,b,x){var t2=(x-a[0])/(b[0]-a[0]);return [x,a[1]+(b[1]-a[1])*t2]}
+    var lx=238,rx=802;
+    var LT=onLine(top,vpL,lx),LB=onLine(bot,vpL,lx),RT=onLine(top,vpR,rx),RB=onLine(bot,vpR,rx);
+    var far=(function(){var d=(LT[0]-vpR[0])*(RT[1]-vpL[1])-(LT[1]-vpR[1])*(RT[0]-vpL[0]);
+      if(!d)return [520,150];var t3=((LT[0]-RT[0])*(RT[1]-vpL[1])-(LT[1]-RT[1])*(RT[0]-vpL[0]))/d;
+      return [LT[0]+(vpR[0]-LT[0])*t3,LT[1]+(vpR[1]-LT[1])*t3]})();
+    pp.fillStyle="#cfcfca";pp.beginPath();pp.moveTo(0,592);pp.lineTo(W,592);pp.lineTo(W,H);pp.lineTo(0,H);pp.closePath();pp.fill();
+    pp.fillStyle="#cdcdc8";pp.beginPath();pp.moveTo(LT[0],LT[1]);pp.lineTo(top[0],top[1]);
+    pp.lineTo(bot[0],bot[1]);pp.lineTo(LB[0],LB[1]);pp.closePath();pp.fill();
+    pp.fillStyle="#c4c4bf";pp.beginPath();pp.moveTo(top[0],top[1]);pp.lineTo(RT[0],RT[1]);
+    pp.lineTo(RB[0],RB[1]);pp.lineTo(bot[0],bot[1]);pp.closePath();pp.fill();
+    pp.fillStyle="#f2f2ef";pp.beginPath();pp.moveTo(LT[0],LT[1]);pp.lineTo(top[0],top[1]);
+    pp.lineTo(RT[0],RT[1]);pp.lineTo(far[0],far[1]);pp.closePath();pp.fill();
+    if(aux){pp.strokeStyle="rgba(172,58,40,.42)";pp.lineWidth=1;
+      [126,240,360,472,592].forEach(function(y){line2([ex,y],vpL);line2([ex,y],vpR)});
+      line2(LT,vpR);line2(RT,vpL)}
+    pp.strokeStyle="rgba(29,29,31,.52)";pp.lineWidth=1.2;
+    [240,360,472].forEach(function(y){line2(onLine([ex,y],vpL,lx),[ex,y]);line2([ex,y],onLine([ex,y],vpR,rx))});
+    [332,426].forEach(function(x){line2(onLine(top,vpL,x),onLine(bot,vpL,x))});
+    [614,708].forEach(function(x){line2(onLine(top,vpR,x),onLine(bot,vpR,x))});
+    /* windows that shrink with distance */
+    pp.fillStyle="rgba(29,29,31,.34)";
+    [268,362,456].forEach(function(x){
+      var a=onLine([ex,280],vpL,x),b=onLine([ex,280],vpL,x+52),c2=onLine([ex,420],vpL,x+52),d2=onLine([ex,420],vpL,x);
+      pp.beginPath();pp.moveTo(a[0],a[1]);[b,c2,d2].forEach(function(p){pp.lineTo(p[0],p[1])});pp.closePath();pp.fill()});
+    [584,678,748].forEach(function(x){
+      var a=onLine([ex,280],vpR,x),b=onLine([ex,280],vpR,x+44),c2=onLine([ex,420],vpR,x+44),d2=onLine([ex,420],vpR,x);
+      pp.beginPath();pp.moveTo(a[0],a[1]);[b,c2,d2].forEach(function(p){pp.lineTo(p[0],p[1])});pp.closePath();pp.fill()});
+    pp.strokeStyle="#1d1d1f";pp.lineWidth=2.5;
+    line2(top,bot);line2(LT,LB);line2(RT,RB);line2(LT,top);line2(top,RT);
+    line2(LB,bot);line2(bot,RB);line2(LT,far);line2(RT,far);
+    pp.fillStyle="rgba(29,29,31,.6)";pp.font="15px 'Noto Sans SC'";
+    pp.fillText("受光面",352,222);pp.fillText("背光面",640,222);pp.fillText("顶面",506,108);
+    if(!vpGame)$("perspTip").innerHTML="<b>两点透视：</b>看到转角时，两组水平线各奔一个消失点，竖线永远竖直。注意窗户越远越小、间距越远越密——把两个红点拖近，楼立刻变成广角镜头。";
+  }
+  if(!vpGame){
+    pp.strokeStyle="rgba(172,58,40,.75)";pp.setLineDash([7,6]);pp.lineWidth=1.4;
+    line2([0,horizon],[W,horizon]);pp.setLineDash([]);
+    pp.fillStyle="#ac3a28";pp.font="13px 'IBM Plex Mono'";pp.fillText("视平线",14,horizon-10);
+    (pmode===1?[vp]:[vpL,vpR]).forEach(function(v,i){
+      pp.fillStyle="#ac3a28";pp.beginPath();pp.arc(v[0],v[1],12,0,7);pp.fill();
+      pp.fillStyle="#f4f4f2";pp.beginPath();pp.arc(v[0],v[1],4.5,0,7);pp.fill();
+      pp.fillStyle="#ac3a28";pp.font="14px 'Noto Sans SC'";
+      pp.fillText(pmode===1?"消失点 · 拖我":(i?"消失点 R":"消失点 L"),v[0]+17,v[1]-14)});
+  }
+  if(vpGuess){
+    pp.strokeStyle="#3f6b4f";pp.lineWidth=2.6;
+    pp.beginPath();pp.arc(vpGuess[0],vpGuess[1],16,0,7);pp.stroke();
+    line2([vpGuess[0]-24,vpGuess[1]],[vpGuess[0]+24,vpGuess[1]]);
+    line2([vpGuess[0],vpGuess[1]-24],[vpGuess[0],vpGuess[1]+24]);
+    pp.fillStyle="#3f6b4f";pp.font="14px 'Noto Sans SC'";pp.fillText("你指的",vpGuess[0]+20,vpGuess[1]-18);
+  }
+}
+segWire($("perspSeg"),function(b){pmode=+b.dataset.m;vpGame=false;vpGuess=null;drawPersp()});
+$("auxTgl").addEventListener("change",drawPersp);
+$("gridTgl").addEventListener("change",drawPersp);
+$("perspReset").onclick=function(){vp=[520,322];vpL=[92,322];vpR=[948,322];vpGame=false;vpGuess=null;$("vpResult").innerHTML="";drawPersp()};
+$("vpStart").onclick=function(){
+  pmode=1;vpGame=true;vpGuess=null;
+  Array.prototype.forEach.call($("perspSeg").querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x.dataset.m==="1"?"true":"false")});
+  vp=[Math.round(rnd(220,820)),Math.round(rnd(170,470))];
+  $("auxTgl").checked=false;
+  drawPersp();
+  $("vpResult").innerHTML="<b>消失点藏好了，辅助线也关了。</b>顺着墙角、地板和门框的走向在心里延长它们，然后直接点在画布上。一次机会。";
+  $("perspTip").innerHTML="提示：任意两条往深处走的线，延长后相交的地方就是它。";
+};
+(function(){var drag=null;
+  function pos(e){var r=pc.getBoundingClientRect();
+    return [(e.clientX-r.left)*1040/r.width,(e.clientY-r.top)*664/r.height]}
+  pc.addEventListener("pointerdown",function(e){
+    var p=pos(e);
+    if(vpGame){
+      vpGuess=p;vpGame=false;
+      var d=Math.hypot(p[0]-vp[0],p[1]-vp[1]);
+      var score=Math.max(0,Math.round(100-d*.42));
+      drawPersp();
+      $("vpResult").innerHTML='<span class="big">'+score+'<small> 分</small></span>　离真消失点 '+Math.round(d)+' 像素。<br>'+
+        (d<36?"眼睛自带延长线。这种人画室内不会歪。":d<90?"很接近了。再多借一条线验证，就能钉死它。"
+         :d<190?"大方向对。诀窍是挑相距最远的两条线，交点最准。":"偏了。别猜画面中心——消失点跟着视平线走，先定眼睛的高度。");
+      if(record("vp",score))$("vpBest").textContent="最佳 "+score;
+      gain(Math.round(score*.5),"找消失点 "+score+" 分");
+      if(score>=72)achieve("vp");
+      return;
+    }
+    var cands=pmode===1?[vp]:[vpL,vpR];
+    drag=cands.filter(function(v){return Math.hypot(p[0]-v[0],p[1]-v[1])<60})[0]||null;
+    if(drag)pc.setPointerCapture(e.pointerId);
+  });
+  pc.addEventListener("pointermove",function(e){if(!drag)return;var p=pos(e);
+    drag[0]=clamp(p[0],20,1020);
+    if(pmode===1)drag[1]=clamp(p[1],86,560);
+    else vpL[1]=vpR[1]=clamp(p[1],86,560);
+    drawPersp()});
+  ["pointerup","pointercancel"].forEach(function(ev){pc.addEventListener(ev,function(){drag=null})});
+})();
+drawPersp();
+
+/* ================= head map ================= */
+function drawFace(){
+  var c=$("faceC"),x=c.getContext("2d"),W=c.width,H=c.height,cx=320;
+  x.clearRect(0,0,W,H);x.fillStyle="#f4f4f1";x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(122,115,101,.14)";
+  for(var i=0;i<=W;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke()}
+  for(var j=0;j<=H;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+  var top=64,chin=496,third=(chin-top)/3;
+  function headPath(){
+    x.beginPath();
+    x.moveTo(cx,top-16);
+    x.bezierCurveTo(cx+128,top-16,cx+152,top+96,cx+146,top+190);
+    x.bezierCurveTo(cx+140,top+300,cx+96,chin-40,cx,chin);
+    x.bezierCurveTo(cx-96,chin-40,cx-140,top+300,cx-146,top+190);
+    x.bezierCurveTo(cx-152,top+96,cx-128,top-16,cx,top-16);
+    x.closePath();
+  }
+  if($("faceT4").checked){
+    x.save();headPath();x.clip();
+    x.fillStyle="#e6ddc8";x.fillRect(0,0,W,H);
+    var g=x.createLinearGradient(cx-150,0,cx+150,0);
+    g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.52,"rgba(60,52,40,.18)");
+    g.addColorStop(.72,"rgba(40,34,26,.62)");g.addColorStop(1,"rgba(40,34,26,.78)");
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle="rgba(40,34,26,.5)";
+    x.beginPath();x.ellipse(cx+62,top+third+34,52,20,0,0,7);x.fill();
+    x.beginPath();x.ellipse(cx-62,top+third+34,46,17,0,0,7);x.fill();
+    x.beginPath();x.moveTo(cx+8,top+third+40);x.lineTo(cx+34,top+third*2);x.lineTo(cx-2,top+third*2);x.closePath();x.fill();
+    x.fillStyle="rgba(40,34,26,.34)";
+    x.beginPath();x.ellipse(cx,chin-58,58,13,0,0,7);x.fill();
+    x.restore();
+  }
+  x.strokeStyle="#1d1d1f";x.lineWidth=2.4;headPath();x.stroke();
+  x.lineWidth=2;
+  x.beginPath();x.moveTo(cx-58,chin-34);x.lineTo(cx-66,H-24);x.moveTo(cx+58,chin-34);x.lineTo(cx+66,H-24);x.stroke();
+  x.beginPath();x.moveTo(cx-150,H-16);x.quadraticCurveTo(cx,H-58,cx+150,H-16);x.stroke();
+  /* ears, eyes, nose, mouth */
+  [-1,1].forEach(function(s){
+    x.beginPath();x.ellipse(cx+s*150,top+third+74,15,36,0,0,7);x.stroke();
+    x.beginPath();x.ellipse(cx+s*62,top+third+36,34,13,0,0,7);x.stroke();
+    x.fillStyle="#1d1d1f";x.beginPath();x.arc(cx+s*62,top+third+36,9,0,7);x.fill();
+    x.lineWidth=3.4;x.beginPath();
+    x.moveTo(cx+s*28,top+third+8);x.quadraticCurveTo(cx+s*62,top+third-6,cx+s*100,top+third+10);x.stroke();x.lineWidth=2;
+  });
+  x.beginPath();x.moveTo(cx-6,top+third+44);x.lineTo(cx-18,top+third*2-8);
+  x.quadraticCurveTo(cx,top+third*2+8,cx+22,top+third*2-6);x.stroke();
+  x.beginPath();x.moveTo(cx-52,top+third*2+62);
+  x.quadraticCurveTo(cx,top+third*2+48,cx+52,top+third*2+62);
+  x.quadraticCurveTo(cx,top+third*2+86,cx-52,top+third*2+62);x.stroke();
+  x.beginPath();x.moveTo(cx-52,top+third*2+62);x.lineTo(cx+52,top+third*2+62);x.stroke();
+  var notes=[];
+  if($("faceT1").checked){
+    x.strokeStyle="#ac3a28";x.lineWidth=1.6;x.setLineDash([6,5]);
+    [top,top+third,top+third*2,chin].forEach(function(y){x.beginPath();x.moveTo(96,y);x.lineTo(W-96,y);x.stroke()});
+    x.setLineDash([]);
+    x.fillStyle="#ac3a28";x.font="15px 'Noto Sans SC'";
+    ["发际线","眉弓","鼻底","下巴"].forEach(function(s,i){x.fillText(s,W-90,[top,top+third,top+third*2,chin][i]+5)});
+    ["上庭","中庭","下庭"].forEach(function(s,i){
+      x.save();x.translate(78,top+third*i+third/2);x.textAlign="center";x.fillText(s,0,5);x.restore();
+      x.strokeStyle="#ac3a28";x.beginPath();x.moveTo(88,top+third*i+8);x.lineTo(88,top+third*(i+1)-8);x.stroke();
+    });
+    notes.push("<b>三庭：</b>发际线到眉弓、眉弓到鼻底、鼻底到下巴，三段大致等长。画人像第一件事就是把这三段定下来。");
+  }
+  if($("faceT2").checked){
+    x.strokeStyle="#3f6b4f";x.lineWidth=1.6;x.setLineDash([6,5]);
+    var ew=62;
+    for(var k=-2.5;k<=2.5;k++){x.beginPath();x.moveTo(cx+k*ew,top+third-24);x.lineTo(cx+k*ew,top+third+96);x.stroke()}
+    x.setLineDash([]);x.fillStyle="#3f6b4f";x.font="14px 'IBM Plex Mono'";
+    for(var m=0;m<5;m++)x.fillText(String(m+1),cx+(m-2)*ew-4,top+third-32);
+    notes.push("<b>五眼：</b>脸最宽处正好五只眼宽，两眼之间隔一只眼。眼睛画太开或太挤，立刻不像人。");
+  }
+  if($("faceT3").checked){
+    var pts=[[cx-118,top+70,"颞线"],[cx+118,top+70,""],[cx-62,top+third-2,"眉弓"],[cx+62,top+third-2,""],
+      [cx-128,top+third+96,"颧骨"],[cx+128,top+third+96,""],[cx,top+third*2+2,"鼻底"],
+      [cx-104,chin-72,"下颌角"],[cx+104,chin-72,""],[cx,chin-6,"颏结节"]];
+    pts.forEach(function(p){
+      x.fillStyle="#ac3a28";x.beginPath();x.arc(p[0],p[1],6,0,7);x.fill();
+      x.strokeStyle="#f4f4f1";x.lineWidth=2;x.stroke();
+      if(p[2]){x.fillStyle="#1d1d1f";x.font="14px 'Noto Sans SC'";
+        x.textAlign=p[0]<cx-10?"right":p[0]>cx+10?"left":"center";
+        x.fillText(p[2],p[0]+(p[0]<cx-10?-12:p[0]>cx+10?12:0),p[1]-12);x.textAlign="left"}
+    });
+    x.strokeStyle="rgba(172,58,40,.55)";x.lineWidth=1.4;x.setLineDash([4,5]);
+    x.beginPath();x.moveTo(cx-118,top+70);x.lineTo(cx-128,top+third+96);x.lineTo(cx-104,chin-72);x.lineTo(cx,chin-6);
+    x.lineTo(cx+104,chin-72);x.lineTo(cx+128,top+third+96);x.lineTo(cx+118,top+70);x.stroke();x.setLineDash([]);
+    notes.push("<b>骨点：</b>颞线、颧骨、下颌角、颏结节连起来就是脸的骨架。先摸准这些硬点，肉是挂在它们上面的。");
+  }
+  if($("faceT4").checked)notes.push("<b>明暗大面：</b>脸先当成一个蛋：亮面、灰面、暗面三大块，眼窝和鼻侧是暗面里的重音。五官细节永远最后。");
+  $("faceTip").innerHTML=notes.length?notes.join("<br>"):"把上面四个图层挨个打开，看同一张脸怎么从比例长成骨架，再长成明暗。";
+}
+["faceT1","faceT2","faceT3","faceT4"].forEach(function(id){$(id).addEventListener("change",function(){
+  drawFace();if($("faceT1").checked&&$("faceT2").checked&&$("faceT3").checked&&$("faceT4").checked)gain(8,"人头四层全看过了")})});
+drawFace();
+
+/* eye ruler */
+var ruler={a:.4,ratio:1.5,b:.3,label:""};
+function newRuler(){
+  var tasks=[
+    {r:1.5,t:"把 B 拉成 A 的 <b>1.5 倍</b>——就像罐高约等于一个半苹果。"},
+    {r:.5,t:"把 B 拉成 A 的 <b>一半</b>。听起来简单，眼睛通常会拉长。"},
+    {r:1,t:"把 B 拉得和 A <b>一样长</b>，不许对齐偷看，靠记忆。"},
+    {r:2,t:"把 B 拉成 A 的 <b>两倍</b>——头长和肩宽常常就是这个关系。"},
+    {r:1/3,t:"把 B 拉成 A 的 <b>三分之一</b>，也就是三庭里的一庭。"},
+    {r:1.618,t:"黄金比例：把 B 拉成 A 的 <b>1.618 倍</b>。"},
+    {r:.75,t:"把 B 拉成 A 的 <b>四分之三</b>。"}
+  ];
+  var q=pick(tasks);
+  ruler.ratio=q.r;ruler.label=q.t;
+  ruler.a=clamp(rnd(.24,.42)/(q.r>1?q.r*.72:1),.16,.46);
+  ruler.b=clamp(ruler.a*q.r*rnd(.45,.65),.06,.96);
+  $("rulerTask").innerHTML=q.t;
+  $("rulerResult").textContent="拖红柄，觉得对了就交。";
+  paintRuler();
+}
+function paintRuler(){
+  $("rulerA").style.width=(ruler.a*100)+"%";
+  $("rulerB").style.width=(ruler.b*100)+"%";
+  $("rulerH").style.left=(ruler.b*100)+"%";
+}
+(function(){
+  var box=$("rulerMine"),down=false;
+  function move(e){var r=box.getBoundingClientRect();
+    ruler.b=clamp((e.clientX-r.left)/r.width,.03,.99);paintRuler();
+    $("rulerRead").textContent="松手后交卷"}
+  $("rulerH").addEventListener("pointerdown",function(e){down=true;this.setPointerCapture(e.pointerId);move(e)});
+  $("rulerH").addEventListener("pointermove",function(e){if(down)move(e)});
+  ["pointerup","pointercancel"].forEach(function(ev){$("rulerH").addEventListener(ev,function(){down=false})});
+  box.addEventListener("pointerdown",function(e){if(e.target!==$("rulerH"))move(e)});
+  $("rulerH").addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();
+      ruler.b=clamp(ruler.b+(e.key==="ArrowRight"?.008:-.008),.03,.99);paintRuler()}});
+})();
+$("rulerSubmit").onclick=function(){
+  var target=ruler.a*ruler.ratio,err=Math.abs(ruler.b-target)/target;
+  var score=Math.max(0,Math.round(100-err*260));
+  $("rulerRead").textContent="正确长度已标在下面";
+  $("rulerResult").innerHTML='<span class="big">'+score+'<small> 分</small></span>　误差 '+(err*100).toFixed(1)+'%'+
+    (ruler.b>target?"（拉长了）":"（拉短了）")+'<br>'+
+    (err<.03?"这就是画家眼睛。比例对了，形就对了一大半。"
+     :err<.09?"很准，落在可以接受的起稿误差里。"
+     :err<.2?"差一截。诀窍是把 A 在心里切成小段，再一截一截往 B 上搬。"
+     :"眼睛被长度骗了。下次先用铅笔在空中比划——真画画时你就是这么量的。")+
+    '<div class="rbar" style="margin-top:10px"><div class="fill" style="width:'+(target*100)+'%;background:repeating-linear-gradient(-55deg,var(--green) 0 5px,#527a5c 5px 10px)"></div></div><div class="rlab"><span>绿色是正确答案</span></div>';
+  if(record("ruler",score))$("bestRuler").textContent=score;
+  gain(Math.round(score*.35),"眼力尺 "+score+" 分");
+};
+$("rulerNext").onclick=newRuler;
+newRuler();
+
+/* ================= composition stage ================= */
+function svgItem(kind){
+  var hatch='<defs><pattern id="h'+kind+'" width="5" height="5" patternTransform="rotate(35)" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#8b8b8e"/><line x1="0" y1="0" x2="0" y2="5" stroke="#4c4d52" stroke-width="1.6"/></pattern></defs>';
+  if(kind==="vase")return '<svg viewBox="0 0 120 200">'+hatch+
+    '<path d="M42 12 C36 44 18 58 14 96 C9 146 26 182 40 192 L80 192 C94 182 111 146 106 96 C102 58 84 44 78 12 Z" fill="url(#hvase)" stroke="#1d1d1f" stroke-width="2.4"/>'+
+    '<path d="M42 12 C36 44 18 58 14 96 C9 146 26 182 40 192 L58 192 C44 150 40 70 52 12 Z" fill="#ececea" opacity=".92"/>'+
+    '<path d="M78 12 C84 44 102 58 106 96 C111 146 94 182 80 192 L68 192 C84 140 86 66 72 12 Z" fill="#2c2c2e" opacity=".85"/>'+
+    '<ellipse cx="60" cy="12" rx="19" ry="6" fill="#3a3a3c" stroke="#1d1d1f" stroke-width="2"/>'+
+    '<path d="M36 60 C30 100 32 150 42 184" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".9"/></svg>';
+  if(kind==="apple")return '<svg viewBox="0 0 110 120">'+hatch+
+    '<path d="M55 30 C40 12 8 22 6 58 C4 96 30 114 55 108 C80 114 106 96 104 58 C102 22 70 12 55 30 Z" fill="url(#happle)" stroke="#1d1d1f" stroke-width="2.4"/>'+
+    '<path d="M55 30 C40 12 8 22 6 58 C4 92 26 110 46 108 C30 76 32 44 48 26 Z" fill="#ececea" opacity=".9"/>'+
+    '<path d="M104 58 C102 30 80 16 64 22 C84 48 86 86 72 110 C92 106 106 88 104 58 Z" fill="#2c2c2e" opacity=".8"/>'+
+    '<path d="M55 28 C58 14 68 6 82 3" fill="none" stroke="#1d1d1f" stroke-width="3.4" stroke-linecap="round"/>'+
+    '<ellipse cx="32" cy="48" rx="9" ry="15" fill="#ffffff" transform="rotate(-18 32 48)"/></svg>';
+  if(kind==="book")return '<svg viewBox="0 0 190 96">'+hatch+
+    '<path d="M8 44 L128 16 L182 40 L62 70 Z" fill="#d8d8d3" stroke="#1d1d1f" stroke-width="2.4"/>'+
+    '<path d="M8 44 L62 70 L62 88 L8 62 Z" fill="#6e6e72" stroke="#1d1d1f" stroke-width="2.2"/>'+
+    '<path d="M62 70 L182 40 L182 58 L62 88 Z" fill="#2c2c2e" stroke="#1d1d1f" stroke-width="2.2"/>'+
+    '<path d="M26 44 L126 22 M34 52 L134 30" stroke="#ac3a28" stroke-width="3"/>'+
+    '<path d="M14 52 L58 76 M14 58 L58 82" stroke="#ececea" stroke-width="1.6"/></svg>';
+  if(kind==="ball")return '<svg viewBox="0 0 110 110">'+hatch+
+    '<circle cx="55" cy="55" r="50" fill="url(#hball)" stroke="#1d1d1f" stroke-width="2.4"/>'+
+    '<path d="M55 5 A50 50 0 0 0 55 105 C30 84 24 30 55 5 Z" fill="#f2f2ef"/>'+
+    '<path d="M78 12 A50 50 0 0 1 78 98 C96 72 96 38 78 12 Z" fill="#2c2c2e" opacity=".88"/>'+
+    '<ellipse cx="34" cy="32" rx="11" ry="8" fill="#ffffff" transform="rotate(-30 34 32)"/></svg>';
+  return '<svg viewBox="0 0 220 92">'+hatch+
+    '<path d="M4 78 C30 30 58 66 84 34 C110 4 136 60 164 36 C188 16 208 46 216 74 L216 88 L4 88 Z" fill="url(#hdrape)" stroke="#1d1d1f" stroke-width="2.2"/>'+
+    '<path d="M40 52 C48 68 46 80 42 88 M96 30 C104 54 102 74 98 88 M152 40 C160 60 158 78 154 88" fill="none" stroke="#2c2c2e" stroke-width="4" opacity=".65"/>'+
+    '<path d="M66 46 C72 64 70 80 68 88 M124 34 C130 58 128 76 126 88" fill="none" stroke="#f2f2ef" stroke-width="5" opacity=".9"/></svg>';
+}
+var CITEMS=[
+ {k:"vase",n:"陶罐 · 主体",w:15,x:30,y:16,s:1},
+ {k:"apple",n:"苹果",w:11.5,x:52,y:56,s:1},
+ {k:"book",n:"书",w:24,x:8,y:66,s:1},
+ {k:"ball",n:"石膏球",w:12,x:72,y:58,s:1},
+ {k:"drape",n:"衬布",w:30,x:62,y:78,s:1}
+];
+var compoSel=0;
+function renderCompo(){
+  var st=$("compoStage");
+  Array.prototype.forEach.call(st.querySelectorAll(".citem"),function(e){e.remove()});
+  CITEMS.forEach(function(it,i){
+    var d=document.createElement("div");
+    d.className="citem"+(i===compoSel?" sel":"");d.dataset.i=i;
+    d.style.width=(it.w*it.s)+"%";d.style.left=it.x+"%";d.style.top=it.y+"%";
+    d.style.zIndex=it.k==="drape"?1:it.k==="book"?2:3+i;
+    d.innerHTML=svgItem(it.k)+'<span class="clab">'+it.n+'</span>';
+    st.appendChild(d);
+  });
+  $("thirds").innerHTML=$("thirdsTgl").checked?
+    '<i style="left:33.3%;top:0;width:1px;height:100%"></i><i style="left:66.6%;top:0;width:1px;height:100%"></i>'+
+    '<i style="top:33.3%;left:0;height:1px;width:100%"></i><i style="top:66.6%;left:0;height:1px;width:100%"></i>'+
+    [[33.3,33.3],[66.6,33.3],[33.3,66.6],[66.6,66.6]].map(function(p){
+      return '<i style="left:'+p[0]+'%;top:'+p[1]+'%;width:9px;height:9px;border-radius:50%;margin:-4px;background:none;border:1.5px solid rgba(172,58,40,.8)"></i>'}).join(""):"";
+}
+(function(){
+  var st=$("compoStage"),drag=null,ox=0,oy=0;
+  st.addEventListener("pointerdown",function(e){
+    var d=e.target.closest(".citem");if(!d)return;
+    compoSel=+d.dataset.i;$("compoScale").value=CITEMS[compoSel].s*100;
+    var r=st.getBoundingClientRect(),dr=d.getBoundingClientRect();
+    drag=d;ox=e.clientX-dr.left;oy=e.clientY-dr.top;
+    d.setPointerCapture(e.pointerId);
+    Array.prototype.forEach.call(st.querySelectorAll(".citem"),function(x){x.classList.toggle("sel",x===d)});
+    e.preventDefault();
+  });
+  st.addEventListener("pointermove",function(e){
+    if(!drag)return;var r=st.getBoundingClientRect(),it=CITEMS[+drag.dataset.i];
+    it.x=clamp((e.clientX-r.left-ox)/r.width*100,-4,94);
+    it.y=clamp((e.clientY-r.top-oy)/r.height*100,-4,92);
+    drag.style.left=it.x+"%";drag.style.top=it.y+"%";
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){st.addEventListener(ev,function(){drag=null})});
+})();
+$("thirdsTgl").addEventListener("change",renderCompo);
+$("compoScale").addEventListener("input",function(){CITEMS[compoSel].s=this.value/100;renderCompo()});
+$("compoScatter").onclick=function(){
+  CITEMS.forEach(function(it){it.x=rnd(2,80);it.y=it.k==="vase"?rnd(4,34):rnd(38,78);it.s=rnd(.8,1.2)});
+  renderCompo();$("compoOut").innerHTML="<p style='margin:4px 0 0'>打乱了。先定陶罐的位置，其他东西再围着它找地方。</p>";
+};
+$("compoGood").onclick=function(){
+  var good={vase:[26,12,1.08],apple:[50,58,1],book:[6,68,1],ball:[74,54,.94],drape:[58,80,1]};
+  CITEMS.forEach(function(it){var g=good[it.k];it.x=g[0];it.y=g[1];it.s=g[2]});
+  renderCompo();
+  $("compoOut").innerHTML="<p style='margin:4px 0 0'><b>一种经典摆法：</b>陶罐压在左三分线上当最高点，书在左下压住暗角，苹果和石膏球往右下散开，衬布把右边连起来。点点评看看它得多少分，再自己改一版。</p>";
+};
+function compoCenter(it){
+  var st=$("compoStage"),el=st.querySelector('[data-i="'+CITEMS.indexOf(it)+'"]');
+  var r=st.getBoundingClientRect(),d=el?el.getBoundingClientRect():null;
+  if(!d)return [it.x+it.w/2,it.y+12];
+  return [ (d.left-r.left+d.width/2)/r.width*100, (d.top-r.top+d.height/2)/r.height*100,
+           d.width/r.width*100, d.height/r.height*100,
+           (d.left-r.left)/r.width*100,(d.top-r.top)/r.height*100,
+           (d.right-r.left)/r.width*100,(d.bottom-r.top)/r.height*100 ];
+}
+$("compoCheck").onclick=function(){
+  var C={};CITEMS.forEach(function(it){C[it.k]=compoCenter(it)});
+  var vase=C.vase,checks=[];
+  var offCenter=Math.hypot(vase[0]-50,(vase[1]-46)*.6);
+  var nearThird=Math.min(Math.abs(vase[0]-33.3),Math.abs(vase[0]-66.6));
+  checks.push({ok:offCenter>9&&nearThird<17,w:24,s:clamp((offCenter>9?13:3)+(nearThird<17?11:2),0,24),
+    t:offCenter<=9?"<b>主体杵在正中间。</b>证件照式构图，画面立刻没了呼吸。把陶罐往三分线挪。"
+      :nearThird<17?"<b>主体位置好。</b>陶罐偏离中心又落在三分线附近，眼睛有地方落，画面也有方向。"
+      :"主体躲开了中心，但偏得有点没章法，往最近的三分线靠一靠。"});
+  var a=C.vase,b=C.apple,c=C.ball;
+  var area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;
+  checks.push({ok:area>520,w:22,s:clamp(area/900,0,1)*22,
+    t:area>520?"<b>三角关系成立。</b>陶罐、苹果、石膏球三点撑起画面，这是静物最稳的骨架。"
+      :"<b>三件东西快排成一条线了。</b>把苹果往前挪、石膏球往边上散，让三点围出面积。"});
+  var xs=CITEMS.map(function(it){return C[it.k][0]}),spread=Math.max.apply(null,xs)-Math.min.apply(null,xs);
+  var overlaps=0;
+  for(var i=0;i<CITEMS.length;i++)for(var j=i+1;j<CITEMS.length;j++){
+    var A=C[CITEMS[i].k],B=C[CITEMS[j].k];
+    if(Math.abs(A[0]-B[0])<9&&Math.abs(A[1]-B[1])<12)overlaps++;
+  }
+  checks.push({ok:spread>42&&overlaps===0,w:20,s:clamp(spread/66,0,1)*13+(overlaps===0?7:0),
+    t:overlaps?"<b>有东西叠在一起了。</b>遮挡可以有一点，但中心重合就是一团。拉开它们。"
+      :spread>42?"<b>疏密拉得开。</b>左右都有交代，中间也没挤成一堆。"
+      :"<b>全挤在一小块里。</b>画面两边空着浪费，往外散一散，衬布可以负责连接。"});
+  var minX=Math.min.apply(null,CITEMS.map(function(it){return C[it.k][4]})),
+      maxX=Math.max.apply(null,CITEMS.map(function(it){return C[it.k][6]})),
+      minY=Math.min.apply(null,CITEMS.map(function(it){return C[it.k][5]})),
+      maxY=Math.max.apply(null,CITEMS.map(function(it){return C[it.k][7]}));
+  var touching=minX<1.5||maxX>98.5||minY<1.5||maxY>99;
+  var fill=(maxX-minX)*(maxY-minY)/100;
+  checks.push({ok:!touching&&fill>38,w:18,s:(touching?3:10)+clamp(fill/70,0,1)*8,
+    t:touching?"<b>有东西贴边甚至出画了。</b>除非故意裁切，静物四周都要留一口气。"
+      :fill>38?"<b>留白舒服。</b>主体群占得够满，四周又都透着气。"
+      :"<b>画得太小了。</b>主体群只占画面一小块，放大些，或者把东西再散开。"});
+  var tops=CITEMS.filter(function(it){return it.k!=="drape"}).map(function(it){return C[it.k][5]});
+  var heightVar=Math.max.apply(null,tops)-Math.min.apply(null,tops);
+  var vaseTop=C.vase[5],isTallest=tops.every(function(t){return vaseTop<=t+2});
+  checks.push({ok:heightVar>26&&isTallest,w:16,s:clamp(heightVar/48,0,1)*10+(isTallest?6:0),
+    t:!isTallest?"<b>最高点不是陶罐。</b>主体的权威被抢了——要么把罐放大，要么把别的东西放低。"
+      :heightVar>26?"<b>高低错落。</b>陶罐最高，书和衬布压底，天际线有起伏。"
+      :"<b>高度太平。</b>所有东西一样高像排队，垫高或放大主体。"});
+  var score=Math.round(checks.reduce(function(s,c){return s+c.s},0));
+  score=clamp(score,0,100);
+  $("compoOut").innerHTML='<div style="display:flex;gap:16px;align-items:baseline"><span class="scoreflash" style="font-size:40px">'+score+'<small style="font-size:15px;color:var(--mute)"> 分</small></span>'+
+    '<span style="font-size:13.5px;color:var(--ink2)">'+(score>=86?"可以开画了，这构图站得住。":score>=70?"接近了，改掉打叉那条就顺了。":score>=50?"骨架有了，问题在下面几条里。":"先只管陶罐：放好它，其他再说。")+'</span></div>'+
+    '<ul class="checklist">'+checks.map(function(c){return '<li class="'+(c.ok?"ok":"no")+'">'+c.t+'</li>'}).join("")+'</ul>';
+  if(record("compo",score))$("bestCompo").textContent=score;
+  gain(Math.round(score*.45),"构图点评 "+score+" 分");
+  if(score>=80)achieve("compo");
+};
+renderCompo();
+
+/* ================= pencils ================= */
+var PENCILS=[
+ {n:"4H",v:226,use:"打格子 · 辅助线",hard:96,dark:12,grain:8,d:"硬得像钉子，画出来只有淡淡的印。适合打九宫格、定透视辅助线，但下手重了会在纸上刻沟，后面擦都擦不掉。"},
+ {n:"2H",v:204,use:"起稿 · 定大形",hard:82,dark:22,grain:14,d:"起稿的主力。线浅、好改，反复找形也不会把纸画脏。记住：形没准之前，任何比它软的笔都别碰。"},
+ {n:"H",v:182,use:"结构线",hard:70,dark:32,grain:20,d:"比 2H 稍有存在感，适合把找准的结构线肯定一遍。仍然属于「画错了能救」的范围。"},
+ {n:"HB",v:152,use:"亮面 · 衔接",hard:55,dark:46,grain:30,d:"正中间的那支。亮面的浅灰、灰面的上半段都靠它。只带一支笔出门的话，就带它。"},
+ {n:"2B",v:118,use:"灰面主力",hard:42,dark:62,grain:44,d:"灰面的主力军，排线顺、层次拉得开。大部分人的画面中间调，就是这支笔一层层叠出来的。"},
+ {n:"4B",v:86,use:"深灰 · 交界线",hard:30,dark:76,grain:58,d:"开始有「肉」了。交界线、深灰、投影的边缘都用它。笔尖磨得快，记得勤转笔。"},
+ {n:"6B",v:58,use:"暗面整块",hard:20,dark:88,grain:70,d:"铺暗面的主力。侧锋大面积扫，暗部一下就整了。缺点是反光——画太厚会发亮，像上了蜡。"},
+ {n:"8B",v:36,use:"最深处 · 重音",hard:12,dark:96,grain:80,d:"全画最黑的那几笔：交界线最深点、瞳孔、投影核心。面积一定要小，铺大了画面就闷。"},
+ {n:"炭笔",v:26,use:"大关系 · 速写",hard:8,dark:100,grain:100,d:"颗粒粗、哑光、黑得透气，铺大关系快得像扫地。缺点是留不住细节，还一蹭就花——画完记得喷定画液。"}
+];
+var penSel=3;
+$("pencilStrip").innerHTML=PENCILS.map(function(p,i){
+  return '<button type="button" data-i="'+i+'" aria-pressed="'+(i===penSel)+'" style="background:rgb('+p.v+','+Math.round(p.v*.97)+','+Math.round(p.v*.92)+')" aria-label="铅笔 '+p.n+'"><span>'+p.n+'</span></button>'}).join("");
+function showPencil(){
+  var p=PENCILS[penSel];
+  Array.prototype.forEach.call($("pencilStrip").querySelectorAll("button"),function(b,i){b.setAttribute("aria-pressed",i===penSel?"true":"false")});
+  $("penName").textContent=p.n;$("penUse").textContent=p.use;$("penDesc").textContent=p.d;
+  $("penProps").innerHTML=[["硬度",p.hard],["能黑到",p.dark],["颗粒感",p.grain]].map(function(x){
+    return '<div class="propbar"><span>'+x[0]+'</span><span class="meter"><i style="width:'+x[1]+'%;background:var(--ink)"></i></span><b>'+x[1]+'</b></div>'}).join("");
+  var c=$("swatchC"),x=c.getContext("2d"),W=c.width,H=c.height;
+  x.fillStyle="#fdfdfc";x.fillRect(0,0,W,H);
+  var seed=penSel*7919+13;
+  function sr(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+  var alphaV=clamp((255-p.v)/255*1.25,.1,1);
+  /* left: parallel hatch getting denser · middle: cross · right: side stroke */
+  for(var i=0;i<64;i++){
+    var bx=18+i*3.4,dense=i/64;
+    if(sr()>0.25+dense*.75)continue;
+    x.strokeStyle="rgba(24,21,17,"+(alphaV*(.5+dense*.5)).toFixed(2)+")";
+    x.lineWidth=1.4+p.grain/60;
+    x.beginPath();x.moveTo(bx,H-18-sr()*8);x.lineTo(bx+34,16+sr()*8);x.stroke();
+  }
+  for(var k=0;k<2;k++)for(var j=0;j<40;j++){
+    x.strokeStyle="rgba(24,21,17,"+(alphaV*.8).toFixed(2)+")";x.lineWidth=1.4+p.grain/60;
+    var sx=280+j*4.6;
+    x.beginPath();
+    if(k===0){x.moveTo(sx,H-16);x.lineTo(sx+30,14)}else{x.moveTo(sx,14);x.lineTo(sx+30,H-16)}
+    x.stroke();
+  }
+  for(var s=0;s<900;s++){
+    var gx2=520+sr()*182,gy=18+sr()*(H-36);
+    x.fillStyle="rgba(24,21,17,"+(alphaV*(.25+sr()*.75)).toFixed(2)+")";
+    x.fillRect(gx2,gy,1+p.grain/28,1.6);
+  }
+  x.fillStyle="#83848a";x.font="13px 'IBM Plex Mono'";
+  x.fillText("平行排线 → 加密",18,H-2);x.fillText("交叉排线",300,H-2);x.fillText("侧锋铺面",540,H-2);
+}
+$("pencilStrip").addEventListener("click",function(e){var b=e.target.closest("button");if(b){penSel=+b.dataset.i;showPencil()}});
+showPencil();
+var PEN_QS=[
+ {q:"刚坐下，形还没找准，第一笔用哪支？",a:"2H",o:["2H","4B","炭笔"],w:"线浅好改，形准之前软笔只会把错误焊死在纸上。"},
+ {q:"暗面要整块铺下去，面积还不小。",a:"6B",o:["HB","6B","4H"],w:"侧锋扫得快又整。8B 留给最深的那几个点。"},
+ {q:"高光旁边那层若有若无的浅灰。",a:"HB",o:["HB","6B","炭笔"],w:"亮面最怕画过头，中性笔最安全。"},
+ {q:"瞳孔和交界线最深的一个点。",a:"8B",o:["2B","8B","H"],w:"全画最黑的几个点才配用它，面积越小越有力。"},
+ {q:"三分钟速写，先把大关系扫出来。",a:"炭笔",o:["2H","HB","炭笔"],w:"颗粒粗、铺得快、黑得透气，速写的命就是它。"},
+ {q:"灰面要一层层叠出圆润的过渡。",a:"2B",o:["2B","8B","4H"],w:"层次拉得开又不会一下子压死。"},
+ {q:"给临摹的范画打九宫格辅助线。",a:"4H",o:["4H","4B","6B"],w:"越淡越好，画完根本不用擦。"}
+];
+var penStreak=0,penQ=null;
+function newPenQ(){
+  penQ=pick(PEN_QS);
+  $("penQ").textContent=penQ.q;
+  $("penOpts").innerHTML=shuffle(penQ.o).map(function(o){
+    return '<button class="btn ghost sm" type="button" data-o="'+o+'" style="flex:1;font-family:var(--mono)">'+o+'</button>'}).join("");
+  $("penResult").textContent="";
+}
+$("penOpts").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b||!penQ)return;
+  var ok=b.dataset.o===penQ.a;
+  Array.prototype.forEach.call($("penOpts").querySelectorAll("button"),function(x){
+    x.disabled=true;
+    if(x.dataset.o===penQ.a){x.style.background="var(--green)";x.style.color="#eef3ea";x.style.borderColor="var(--green)"}
+    else if(x===b){x.style.background="var(--red)";x.style.color="#fdf0ec";x.style.borderColor="var(--red)"}
+  });
+  var idx=PENCILS.findIndex(function(p){return p.n===penQ.a});
+  if(idx>=0){penSel=idx;showPencil()}
+  if(ok){penStreak++;$("bestPen").textContent=Math.max(+$("bestPen").textContent||0,penStreak);
+    gain(8+penStreak*2,"选对笔了，连对 "+penStreak)}
+  else penStreak=0;
+  $("penResult").innerHTML=(ok?"<b>对。</b>":"<b>该用 "+penQ.a+"。</b>")+penQ.w+
+    ' <button class="btn ghost sm" id="penNext" type="button" style="margin-left:6px">下一题</button>';
+  $("penNext").onclick=newPenQ;
+});
+newPenQ();
+
+/* ================= speed arena ================= */
+var speed={pool:[],cur:null,left:60,total:60,round:0,roundN:6,done:0,timer:null,running:false,paused:false,history:[]};
+var SPEED_HINTS=["先定大形，别碰细节","眯眼：暗面连成一块了吗","最高点和最低点在哪","交界线先压出来","高光留着，别排进去","退远一点看整体","线要长，手腕放松","宁可画错，别画碎"];
+function speedFilters(){
+  var c=segVal($("speedCat")).c;
+  return PLATES.filter(function(p){return c==="all"?true:c==="works"?p.works:p.group===c});
+}
+function setSpeedPlate(p){
+  speed.cur=p;
+  $("speedImg").src=p.src;$("speedImg").alt=p.cat+"第 "+p.n+" 张，速写参考";
+  $("speedName").textContent=p.cat+" · "+String(p.n).padStart(2,"0")+" / "+p.total;
+  $("speedHint").textContent=pick(SPEED_HINTS);
+  applySpeedFx();
+}
+function applySpeedFx(){
+  var f=[];
+  if($("spPost").checked)f.push("grayscale(1)","contrast(1.1)","url(#post3)");
+  if($("spSquint").checked)f.push("blur(5px)","contrast(1.12)");
+  $("speedImg").style.filter=f.join(" ");
+  $("speedImg").style.transform=$("spFlip").checked?"scaleX(-1)":"";
+  $("speedGrid").style.display=$("spGrid").checked?"block":"none";
+}
+["spGrid","spFlip","spSquint","spPost"].forEach(function(id){$(id).addEventListener("change",applySpeedFx)});
+segWire($("speedCat"),function(){if(!speed.running)setSpeedPlate(pick(speedFilters()))});
+segWire($("speedTime"),function(b){speed.total=+b.dataset.s;speed.left=speed.total;paintSpeedClock()});
+$("speedN").addEventListener("input",function(){$("speedNOut").textContent=this.value+" 张"});
+function paintSpeedClock(){
+  $("speedCount").innerHTML=fmtTime(speed.left)+"<small>"+
+    (speed.running?(speed.paused?"PAUSED":"第 "+speed.round+" / "+speed.roundN+" 张"):"READY")+"</small>";
+  $("speedCount").classList.toggle("warn",speed.running&&speed.left<=8);
+  $("speedProg").style.width=(speed.total?speed.left/speed.total*100:100)+"%";
+}
+function speedAdvance(counted){
+  if(counted&&speed.cur){
+    speed.done++;speed.history.unshift(speed.cur);
+    record("speed",speed.done);
+    $("speedTotal").textContent=speed.done+" 张";
+    $("speedHistory").innerHTML=speed.history.slice(0,18).map(function(p){
+      return '<img src="'+p.src+'" data-i="'+p.idx+'" alt="'+p.cat+'第 '+p.n+' 张" title="'+p.cat+' '+p.n+'" style="cursor:pointer">'}).join("");
+    gain(8+Math.min(10,speed.round*2),"速写完成一张");
+  }
+  if(speed.round>=speed.roundN){
+    stopSpeed();
+    $("speedRound").textContent="本轮 "+speed.roundN+" 张全部画完";
+    toast("一轮速写打完 · <b>"+speed.roundN+" 张</b>");
+    if(speed.roundN>=6)achieve("speed");
+    return;
+  }
+  speed.round++;
+  setSpeedPlate(speed.pool.pop()||pick(speedFilters()));
+  speed.left=speed.total;
+  $("speedRound").textContent="第 "+speed.round+" / "+speed.roundN+" 张";
+  paintSpeedClock();
+}
+function stopSpeed(){
+  clearInterval(speed.timer);speed.timer=null;speed.running=false;speed.paused=false;
+  $("speedStart").textContent="▶ 开始本轮";$("speedPause").disabled=true;$("speedPause").textContent="暂停";
+  paintSpeedClock();
+}
+$("speedStart").onclick=function(){
+  if(speed.running){stopSpeed();$("speedRound").textContent="提前收工";return}
+  speed.roundN=+$("speedN").value;speed.round=0;speed.running=true;speed.paused=false;
+  speed.pool=shuffle(speedFilters());
+  this.textContent="■ 结束本轮";$("speedPause").disabled=false;
+  speedAdvance(false);
+  clearInterval(speed.timer);
+  speed.timer=setInterval(function(){
+    if(speed.paused)return;
+    speed.left-=.25;
+    if(speed.left<=0){
+      beep();
+      var f=$("speedFlash");f.style.transition="none";f.style.opacity=.55;
+      requestAnimationFrame(function(){f.style.transition="opacity .5s";f.style.opacity=0});
+      speedAdvance(true);
+    }
+    paintSpeedClock();
+  },250);
+};
+$("speedPause").onclick=function(){
+  speed.paused=!speed.paused;this.textContent=speed.paused?"继续":"暂停";paintSpeedClock()};
+$("speedNext").onclick=function(){
+  if(speed.running)speedAdvance(true);
+  else setSpeedPlate(pick(speedFilters()));
+};
+$("speedHistory").addEventListener("click",function(e){
+  var im=e.target.closest("img");if(!im)return;
+  lbReturn=current;current=PLATES;openLB(+im.dataset.i);
+});
+setSpeedPlate(PLATES.filter(function(p){return p.group==="plaster"})[2]);
+paintSpeedClock();
+
+/* ================= gallery + lightbox ================= */
+var current=PLATES.slice(),lbIndex=0,lbReturn=null,galFilter="all",galOpened={};
+$("filters").innerHTML=FILTERS.map(function(f){
+  return '<button type="button" data-f="'+f.id+'" aria-pressed="'+(f.id==="all")+'">'+f.name+'<i>'+PLATES.filter(f.test).length+'</i></button>'}).join("");
+function setFilter(id){
+  galFilter=id;
+  var f=FILTERS.filter(function(x){return x.id===id})[0]||FILTERS[0];
+  Array.prototype.forEach.call($("filters").querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.dataset.f===f.id?"true":"false")});
+  var q=$("galSearch").value.trim().toLowerCase();
+  current=PLATES.filter(f.test).filter(function(p){
+    if(!q)return true;
+    return q.split(/\s+/).every(function(w){
+      return p.cat.indexOf(w)>=0||String(p.n)===w||String(p.n).padStart(2,"0")===w||
+        ({pencils:"画笔 铅笔",basics:"基础",still:"静物",portrait:"人像 头像",plaster:"石膏"}[p.group]||"").indexOf(w)>=0||
+        (p.works&&"作品".indexOf(w)>=0);
+    });
+  });
+  var sort=$("galSort").value;
+  if(sort==="rev")current=current.slice().reverse();
+  if(sort==="rand")current=shuffle(current);
+  $("galCount").innerHTML="正在显示 <b>"+current.length+"</b> / 66 张 · "+f.name+(q?" · 搜「"+q+"」":"");
+  $("grid").innerHTML=current.length?current.map(function(p,i){
+    var k=KNOW[p.group];
+    return '<div class="card"><button class="im" type="button" data-i="'+i+'" aria-label="放大看 '+p.cat+'第 '+p.n+' 张">'+
+      '<img loading="lazy" src="'+p.src+'" alt="'+p.cat+'素材第 '+p.n+' 张"><span class="look">点开大图 · 九宫格 / 三大面</span></button>'+
+      '<div class="cap"><b>'+p.cat+'</b><span>'+String(p.n).padStart(2,"0")+" / "+p.total+"</span></div>"+
+      '<div class="know"><b>'+k[0]+'</b> · '+k[1]+'</div>'+
+      '<div class="acts"><button type="button" data-a="ana" data-i="'+i+'">明暗分析</button>'+
+      '<button type="button" data-a="ref" data-i="'+i+'">垫纸临摹</button>'+
+      '<button type="button" data-a="spd" data-i="'+i+'">速写这张</button></div></div>'}).join("")
+    :'<div class="galempty">没搜到。试试「石膏」「人像 3」或者清空搜索框。</div>';
+}
+$("filters").addEventListener("click",function(e){var b=e.target.closest("button");if(b)setFilter(b.dataset.f)});
+$("galSearch").addEventListener("input",function(){setFilter(galFilter)});
+$("galSort").addEventListener("change",function(){setFilter(galFilter)});
+segWire($("viewSeg"),function(b){$("grid").className="grid"+(b.dataset.v?" "+b.dataset.v:"")});
+$("galRandom").onclick=function(){if(current.length)openLB(Math.floor(Math.random()*current.length))};
+$("grid").addEventListener("click",function(e){
+  var act=e.target.closest("[data-a]");
+  if(act){
+    var p=current[+act.dataset.i];
+    if(act.dataset.a==="ana"){setAnalysis(p.src,true);toast("已送到明暗分析台 · <b>扎它一针</b>")}
+    if(act.dataset.a==="ref")setReference(p.src,true);
+    if(act.dataset.a==="spd"){stopSpeed();setSpeedPlate(p);goTo("speed");toast("这张已上速写台 · <b>定好时长开画</b>")}
+    gain(3,"素材送进实验室");
+    return;
+  }
+  var im=e.target.closest(".im");if(im)openLB(+im.dataset.i);
+});
+var lbFx={grid:false,flip:false,post:false,gray:false};
+function applyLbFx(){
+  var f=[];
+  if(lbFx.post)f.push("grayscale(1)","contrast(1.1)","url(#post3)");
+  else if(lbFx.gray)f.push("grayscale(1)");
+  $("lbImg").style.filter=f.join(" ");
+  var z=+$("lbZoom").value/100;
+  $("lbImg").style.transform="scale("+(lbFx.flip?-z:z)+","+z+")";
+  $("lbGridEl").style.display=lbFx.grid?"block":"none";
+}
+[["lbGrid","grid"],["lbFlip","flip"],["lbPost","post"],["lbGray","gray"]].forEach(function(x){
+  $(x[0]).onclick=function(){lbFx[x[1]]=!lbFx[x[1]];this.setAttribute("aria-pressed",lbFx[x[1]]);applyLbFx()};
+});
+$("lbZoom").addEventListener("input",applyLbFx);
+function openLB(i){
+  if(!current.length)return;
+  lbIndex=(i+current.length)%current.length;var p=current[lbIndex];
+  $("lbImg").src=p.src;$("lbImg").alt=p.cat+"素材第 "+p.n+" 张";
+  $("lbTitle").textContent=p.cat+" · 第 "+p.n+" 张";
+  $("lbCount").textContent=(lbIndex+1)+" / "+current.length+"　"+KNOW[p.group][0]+"："+KNOW[p.group][1];
+  $("lightbox").classList.add("open");document.body.style.overflow="hidden";
+  applyLbFx();
+  if(!galOpened[p.idx]){galOpened[p.idx]=1;if(Object.keys(galOpened).length===10)gain(15,"已经细看过 10 张素材")}
+}
+function closeLB(){$("lightbox").classList.remove("open");document.body.style.overflow="";
+  if(lbReturn){current=lbReturn;lbReturn=null}}
+$("lbClose").onclick=closeLB;
+$("lbPrev").onclick=function(){openLB(lbIndex-1)};
+$("lbNext").onclick=function(){openLB(lbIndex+1)};
+$("lbUse").onclick=function(){var p=current[lbIndex];closeLB();setAnalysis(p.src,true)};
+$("lightbox").addEventListener("click",function(e){if(e.target===$("lightbox"))closeLB()});
+document.addEventListener("keydown",function(e){
+  if(!$("lightbox").classList.contains("open"))return;
+  if(e.key==="Escape")closeLB();
+  if(e.key==="ArrowLeft")openLB(lbIndex-1);
+  if(e.key==="ArrowRight")openLB(lbIndex+1);
+});
+setFilter("all");
+
+/* ================= quiz: 20 questions, 3 modes ================= */
+var Q=[
+ {c:"明暗",q:"明暗五调子不包括哪一个？",o:["高光","灰面","反光","轮廓线"],a:3,w:"五调子是高光、亮面、灰面、暗面、反光。轮廓线是形的问题，不是调子。"},
+ {c:"明暗",q:"明暗交界线通常位于哪里？",o:["高光中心","亮面与暗面的交界","投影边缘","背景上"],a:1,w:"交界线是形体从受光转向背光的转折带，往往是整个形体最深的地方。"},
+ {c:"明暗",q:"反光出现在哪里？",o:["亮面中央","暗面靠近桌面处","高光旁边","投影正中"],a:1,w:"桌面把光弹回暗面形成反光。它是暗面里的亮，永远不能比灰面亮。"},
+ {c:"明暗",q:"眯起眼睛观察对象，作用是？",o:["看清细节","归纳大明暗关系","放松眼睛","找高光位置"],a:1,w:"眯眼会过滤掉细节，只剩下亮、灰、暗三大面——动笔前先眯一眼。"},
+ {c:"明暗",q:"高光最正确的处理方式是？",o:["最后用白颜料点","起稿时就留白","排线时绕不过就擦","画成浅灰"],a:1,w:"高光是留出来的不是画出来的。位置先圈好，排线绕着它走。"},
+ {c:"明暗",q:"临摹画得「碎」，最常见的原因是？",o:["笔太软","跳过了大关系归纳","纸太粗","画得太慢"],a:1,w:"暗面没连成整块，细节到处抢戏。先归纳成三大面再说。"},
+ {c:"明暗",q:"阴天散射光下，画面调子会怎样？",o:["黑白两极拉开","挤在中间灰","高光变大","投影变深"],a:1,w:"光比低就没有极端黑白，灰面唱主角，反而更难画。"},
+ {c:"工具",q:"2H 铅笔的特点是？",o:["软而黑","硬而浅","只能画背景","等于炭笔"],a:1,w:"H 数字越大越硬越浅，B 数字越大越软越黑。起稿用硬铅，压暗面换软铅。"},
+ {c:"工具",q:"排线想加深一层，正确做法是？",o:["用力涂抹","交叉排线叠加","换一张纸","用水晕开"],a:1,w:"交叉排线能保留笔触和透气感；涂抹会把纸纹填死，画面立刻发闷。"},
+ {c:"工具",q:"炭笔最适合干什么？",o:["刻画睫毛","快速铺大关系","打九宫格","画辅助线"],a:1,w:"颗粒粗、哑光、黑得透气，速写和大关系是它的主场。"},
+ {c:"工具",q:"8B 用得太多会出什么问题？",o:["纸会破","画面发亮发闷","线条变浅","橡皮擦不掉"],a:1,w:"石墨厚了会反光，像上了蜡。最黑的面积越小越有力。"},
+ {c:"结构",q:"一点透视中，往深处走的平行线汇聚于？",o:["两个消失点","一个消失点","视平线之外","不会汇聚"],a:1,w:"正对一面墙时只有一个消失点，而且它永远落在视平线上。"},
+ {c:"结构",q:"消失点永远落在哪里？",o:["画面中心","视平线上","地面上","最远的墙上"],a:1,w:"视平线就是你的眼睛高度。站着画和坐着画，消失点位置完全不同。"},
+ {c:"结构",q:"两点透视里，哪组线保持竖直？",o:["往左的水平线","往右的水平线","竖线","斜线"],a:2,w:"两组水平线各奔一个消失点，竖线永远竖直——除非你仰头画摩天楼。"},
+ {c:"结构",q:"人像「三庭五眼」指的是？",o:["三种画法","面部比例规律","五种调子","透视类型"],a:1,w:"纵向把脸三等分，横向以一只眼宽为单位分五份，是定五官位置的尺子。"},
+ {c:"结构",q:"两眼之间的距离大约是？",o:["半只眼","一只眼","两只眼","没有规律"],a:1,w:"五眼的中间那一份就是眼距。画太开像鱼，太挤像皱眉。"},
+ {c:"结构",q:"下面哪个是人头的骨点？",o:["酒窝","下颌角","法令纹","眼袋"],a:1,w:"颞线、颧骨、下颌角、颏结节是硬骨架，肉挂在它们上面。"},
+ {c:"方法",q:"画静物的第一步应该是？",o:["刻画高光","定构图与大形","排满暗部","先擦背景"],a:1,w:"先整体后局部、先大形后细节。形还没准就刻画，后面全是返工。"},
+ {c:"方法",q:"石膏像练习主要训练什么？",o:["色彩感觉","形体与明暗","速写速度","创意构图"],a:1,w:"石膏是白的，没有固有色干扰，调子关系看得最干净。"},
+ {c:"方法",q:"构图时主体放在哪里最有呼吸感？",o:["正中间","贴着边","三分线附近","最角落"],a:2,w:"正中间像证件照，贴边又要掉出去。三分线附近既稳又有方向。"}
+];
+var quiz={mode:null,qs:[],i:0,right:0,streak:0,bestStreak:0,answers:[],timer:null,left:60,locked:false};
+function quizHome(){
+  clearInterval(quiz.timer);
+  $("quizBox").innerHTML=
+    '<div class="q-meta"><span>CHOOSE YOUR MODE</span><span>题库 20 题 · 明暗 / 工具 / 结构 / 方法</span></div>'+
+    '<h3>选一种打法</h3><div class="qmodes">'+
+    '<button type="button" data-m="std"><span class="qm-n">MODE A</span><b>标准十题</b><span>随机抽十题，每题都有解析，答完回看错在哪。第一次来选这个。</span></button>'+
+    '<button type="button" data-m="fast"><span class="qm-n">MODE B</span><b>60 秒极速</b><span>一分钟能答对几题？不给犹豫时间，答完立刻下一题。</span></button>'+
+    '<button type="button" data-m="streak"><span class="qm-n">MODE C</span><b>连对挑战</b><span>一错就出局。看看你能连对多少题，最高二十连。</span></button>'+
+    '</div><p class="hint" style="margin-top:14px">答对一题 +6 XP，连对越长加得越多。成绩会记进右边那块本轮战绩。</p>';
+  Array.prototype.forEach.call($("quizBox").querySelectorAll("[data-m]"),function(b){
+    b.onclick=function(){startQuiz(b.dataset.m)}});
+}
+function startQuiz(mode){
+  clearInterval(quiz.timer);
+  quiz.mode=mode;quiz.i=0;quiz.right=0;quiz.streak=0;quiz.bestStreak=0;quiz.answers=[];quiz.locked=false;
+  quiz.qs=shuffle(Q).slice(0,mode==="std"?10:20);
+  if(mode==="fast"){
+    quiz.left=60;
+    quiz.timer=setInterval(function(){
+      quiz.left-=.25;
+      var t=$("qTime");if(t)t.textContent=fmtTime(quiz.left);
+      var bar=$("qBar");if(bar)bar.style.width=(quiz.left/60*100)+"%";
+      if(quiz.left<=0){clearInterval(quiz.timer);beep();quizEnd()}
+    },250);
+  }
+  renderQ();
+}
+function renderQ(){
+  var box=$("quizBox");
+  if(quiz.i>=quiz.qs.length){quizEnd();return}
+  var q=quiz.qs[quiz.i];
+  var opts=shuffle(q.o.map(function(o,i){return {t:o,ok:i===q.a}}));
+  quiz.opts=opts;quiz.locked=false;
+  box.innerHTML=
+    '<div class="q-progress"><i id="qBar" style="width:'+(quiz.mode==="fast"?quiz.left/60*100:quiz.i/quiz.qs.length*100)+'%"></i></div>'+
+    '<div class="q-meta"><span>'+(quiz.mode==="fast"?"极速模式":quiz.mode==="streak"?"连对挑战":"标准十题")+
+      ' · 第 '+(quiz.i+1)+(quiz.mode==="std"?" / 10":"")+' 题</span>'+
+      (quiz.mode==="fast"?'<span class="qtime" id="qTime">'+fmtTime(quiz.left)+'</span>':"")+
+      '<span>答对 '+quiz.right+(quiz.streak>=2?'　<span class="streak">连对 '+quiz.streak+' 题</span>':"")+'</span></div>'+
+    '<div style="margin-top:14px"><span class="qcat">'+q.c+'</span></div>'+
+    '<h3 style="margin-top:9px">'+q.q+'</h3><div class="opts">'+
+    opts.map(function(o,i){return '<button type="button" data-i="'+i+'"><span class="k">'+"ABCD"[i]+'</span>'+o.t+'</button>'}).join("")+
+    '</div><div id="qFb"></div>';
+  box.querySelector(".opts").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b||quiz.locked)return;
+    quiz.locked=true;
+    var pick=+b.dataset.i,ok=quiz.opts[pick].ok;
+    quiz.answers.push({q:q,ok:ok});
+    if(ok){quiz.right++;quiz.streak++;quiz.bestStreak=Math.max(quiz.bestStreak,quiz.streak);
+      gain(6+Math.min(12,quiz.streak*2),quiz.streak>=3?"连对 "+quiz.streak+" 题":"答对了")}
+    else quiz.streak=0;
+    Array.prototype.forEach.call(box.querySelectorAll(".opts button"),function(x,i){
+      x.disabled=true;
+      if(quiz.opts[i].ok)x.classList.add("right");else if(i===pick)x.classList.add("wrong")});
+    if(quiz.mode==="fast"){
+      setTimeout(function(){quiz.i++;if(quiz.left>0)renderQ()},ok?380:820);
+      if(!ok)$("qFb").innerHTML='<div class="feedback">'+q.w+'</div>';
+      return;
+    }
+    if(quiz.mode==="streak"&&!ok){
+      $("qFb").innerHTML='<div class="feedback"><b>断在这里了。</b>'+q.w+'</div>'+
+        '<div class="q-foot"><button class="btn" id="qNext" type="button">结算 →</button></div>';
+      $("qNext").onclick=quizEnd;$("qNext").focus();return;
+    }
+    $("qFb").innerHTML='<div class="feedback"><b>'+(ok?"答对了。":"不对。")+'</b>'+q.w+'</div>'+
+      '<div class="q-foot"><button class="btn ghost" id="qQuit" type="button">换种打法</button>'+
+      '<button class="btn" id="qNext" type="button">'+(quiz.i===quiz.qs.length-1?"看成绩 →":"下一题 →")+'</button></div>';
+    $("qNext").onclick=function(){quiz.i++;renderQ()};
+    $("qQuit").onclick=quizHome;
+    $("qNext").focus();
+  });
+}
+function quizEnd(){
+  clearInterval(quiz.timer);
+  var box=$("quizBox"),title,sub;
+  if(quiz.mode==="fast"){
+    record("quizFast",quiz.right);
+    title=quiz.right+'<small> 题 / 60 秒</small>';
+    sub=quiz.right>=14?"手和脑子都快。这速度说明知识已经变成直觉了。"
+      :quiz.right>=9?"很能打。再快一点的办法只有一个：把解析看熟。"
+      :quiz.right>=5?"犹豫吃掉了时间。极速模式里，第一直觉通常是对的。"
+      :"时钟赢了。先打一轮标准十题把解析过一遍，再回来复仇。";
+  }else if(quiz.mode==="streak"){
+    record("quizStreak",quiz.bestStreak);
+    title=quiz.bestStreak+'<small> 连对</small>';
+    sub=quiz.bestStreak>=16?"几乎把题库打穿了。剩下的进步全在手上。"
+      :quiz.bestStreak>=9?"稳得吓人。断掉的那题在下面，记住它。"
+      :quiz.bestStreak>=5?"骨架有了。连对挑战考的是有没有知识盲区。"
+      :"早早断了不丢人——下面就是盲区清单，逐个补。";
+  }else{
+    record("quizStd",quiz.right);
+    title=quiz.right+'<small> / 10</small>';
+    sub=quiz.right===10?"满分。理论这关过了，剩下的都在手上——去排线画布限时三分钟吧。"
+      :quiz.right>=8?"很稳。错的那一两道多半是手快，回看解析就补齐了。"
+      :quiz.right>=5?"骨架有了。重玩一遍 3D 光影和明暗分析台，再回来，分数会自己涨。"
+      :"别灰心，这二十道题本来就是整站的目录。从第一步顺着五步走一遍，再来。";
+  }
+  achieve("quiz");
+  box.innerHTML='<div class="q-meta"><span>RESULT</span><span>答了 '+quiz.answers.length+' 题 · 最高连对 '+quiz.bestStreak+'</span></div>'+
+    '<div class="score-big">'+title+'</div><p style="color:var(--ink2);max-width:580px">'+sub+'</p>'+
+    '<div class="review">'+quiz.answers.map(function(x){
+      return '<div><span class="'+(x.ok?"ok":"no")+'">'+(x.ok?"✓":"✗")+'</span><p><b>'+x.q.q+'</b> '+x.q.o[x.q.a]+(x.ok?"":"　·　"+x.q.w)+'</p></div>'}).join("")+'</div>'+
+    '<div class="q-foot"><button class="btn ghost" id="qHome" type="button">换种打法</button>'+
+    '<button class="btn" id="qAgain" type="button">再来一轮</button></div>';
+  $("qHome").onclick=quizHome;
+  $("qAgain").onclick=function(){startQuiz(quiz.mode)};
+}
+quizHome();
+</script>
+</body>
+</html>

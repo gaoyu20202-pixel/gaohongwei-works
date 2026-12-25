@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>色彩实验室 MAX · CHROMA LAB</title>
+<meta name="description" content="色彩教学完整版：15章教学内容、3D色彩立体、色彩房间、明度地形、色温实验室、色盲模拟、孟塞尔色树、配色过山车、28题闯关。">
+<style>
+:root{--paper:#f6f3ec;--ink:#191713;--mut:#6f6a5e;--line:#ddd5c4;--acc:#c73e2c;--card:#fffdf7;--dark:#16140f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75}
+h1,h2,h3,.serif{font-family:"Songti SC","STSong","SimSun",serif}
+a{color:inherit}button{font:inherit;cursor:pointer}
+.top{position:fixed;inset:0 0 auto;z-index:50;background:rgba(246,243,236,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{max-width:1280px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px 20px}
+.logo{font-weight:800;letter-spacing:.12em}.logo b{color:var(--acc)}
+/* ---- 流动目录：顶栏当前章 + 全站进度 + 章节轨，随滚动实时变化 ---- */
+.flowNow{display:flex;align-items:center;gap:9px;min-width:0;font-size:13.5px;color:var(--mut)}
+.flowLab{letter-spacing:.25em;font-size:11px}
+.flowNow b{font-family:Georgia,serif;color:#fff;background:hsl(var(--fh,8) 65% 45%);border-radius:7px;padding:1px 8px;font-size:13px;line-height:1.5;transition:background .4s}
+#flowName{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:7em}
+#flowPct{font-style:normal;font-family:Georgia,serif;font-size:12.5px;min-width:3em}
+.flowBar{height:3px;background:#19171314}
+.flowBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,hsl(var(--fh,8) 72% 48%),hsl(calc(var(--fh,8) + 70) 72% 52%));transition:width .12s linear}
+nav{max-width:1280px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px;padding:10px 20px 16px}nav[hidden]{display:none}
+nav a{position:relative;overflow:hidden;text-decoration:none;font-size:14px;padding:11px 14px;border-radius:10px;color:var(--ink);border:1px solid var(--line);background:var(--card);transition:background .3s,color .3s,border-color .3s}
+nav a::before{content:"";position:absolute;inset:0;width:var(--p,0%);background:hsl(var(--h,8) 70% 88%);transition:width .15s linear}
+nav a>*{position:relative}
+nav a b{color:hsl(var(--h,8) 65% 42%);font-family:Georgia,serif;margin-right:8px}
+nav a .dot{float:right;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line);margin-top:7px}
+nav a.done .dot{background:hsl(var(--h,8) 65% 48%);border-color:transparent}
+nav a:hover{background:var(--ink);color:var(--paper)}
+nav a:hover::before{opacity:.22}
+nav a.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+nav a.on::before{background:hsl(var(--h,8) 65% 42%)}
+nav a.on b{color:#fff}
+nav a.on .dot{border-color:#ffffff88;background:#fff}
+#rail{display:none}
+@media(min-width:1360px) and (min-height:560px){
+#rail{display:block;position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:49;width:46px}
+#railList{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px 4px}
+.railTrack{position:absolute;left:16px;top:18px;bottom:18px;width:2px;background:#ddd5c4;border-radius:2px}
+#railFill{display:block;width:100%;height:0;background:hsl(var(--fh,8) 70% 48%);border-radius:2px;transition:height .12s linear,background .4s}
+.railA{position:relative;z-index:1;display:flex;align-items:center;text-decoration:none;padding:4px 6px;border-radius:99px;color:var(--mut);font-size:12.5px;white-space:nowrap}
+.railA i{width:13px;height:13px;flex:none;border-radius:50%;border:2px solid #c9c0aa;background:var(--paper);transition:transform .3s,background .3s,border-color .3s,box-shadow .3s}
+.railA.done i{background:hsl(var(--h,8) 65% 48%);border-color:transparent}
+.railA span{position:absolute;right:46px;top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 12px;box-shadow:0 6px 18px #3a2f1a1f;transition:opacity .25s,transform .25s}
+.railA:hover span,.railA.on span{opacity:1;transform:translate(0,-50%)}
+.railA.on{color:var(--ink);font-weight:700}
+.railA.on i{transform:scale(1.4);background:hsl(var(--h,8) 70% 48%);border-color:#fff;box-shadow:0 0 0 4px hsl(var(--h,8) 70% 48%/.25)}
+}
+@media(min-width:1680px){
+#rail{width:178px;right:22px}
+.railA{gap:9px;padding:5px 10px;border:1px solid transparent}
+.railA span{position:static;transform:none;opacity:.75;background:none;border:0;box-shadow:none;padding:0}
+.railA:hover span,.railA.on span{transform:none;opacity:1}
+.railA.on{background:var(--card);border:1px solid var(--line)}
+.railTrack{left:20px}
+}
+@media(max-width:640px){
+.logo{font-size:13px;letter-spacing:.05em}
+.topin{gap:10px;padding:10px 14px}
+.flowLab,#flowPct{display:none}
+#flowName{min-width:0}
+nav{grid-template-columns:1fr 1fr;padding:10px 14px 14px}
+nav a{padding:10px 11px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flowBar i,nav a::before,#railFill{transition:none}}
+.orig{font-size:13px;border:1px solid var(--ink);padding:5px 12px;border-radius:99px;text-decoration:none;white-space:nowrap}
+main{max-width:1280px;margin:auto;padding:0 20px 80px}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding-top:70px}
+.kicker{letter-spacing:.35em;font-size:12px;color:var(--acc);font-weight:700}
+.hero h1{font-size:clamp(56px,8vw,118px);line-height:1.02;margin:14px 0}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero p{color:var(--mut);max-width:34em;font-size:17px}
+.stats{display:flex;gap:34px;margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+.stats b{font-size:30px;display:block;font-family:Georgia,serif}.stats span{font-size:12px;color:var(--mut);letter-spacing:.15em}
+.stage{position:relative}
+#solid{width:100%;aspect-ratio:1;display:block;cursor:grab;touch-action:none}
+#solid:active{cursor:grabbing}
+.stage .hint{text-align:center;color:var(--mut);font-size:13px}
+.pickbar{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:8px}
+.pickbar i{width:38px;height:38px;border-radius:50%;background:var(--acc);border:2px solid #fff;box-shadow:0 2px 10px #0003;display:block}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:9px 20px;border-radius:99px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+section{padding:90px 0 10px;scroll-margin-top:74px}
+.shead{display:flex;align-items:baseline;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:30px;flex-wrap:wrap}
+.shead .no{font-family:Georgia,serif;font-size:44px;color:var(--acc)}
+.shead h2{font-size:clamp(30px,4vw,46px);margin:0}
+.shead .en{letter-spacing:.3em;font-size:12px;color:var(--mut)}
+.shead p{width:100%;color:var(--mut);margin:0;max-width:60em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px #3a2f1a1c}
+.card h3{margin:4px 0 8px;font-size:21px}.card .en{font-size:11px;letter-spacing:.25em;color:var(--acc);font-weight:700}
+.card p{color:#454138;font-size:14.5px;margin:6px 0}
+.card ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.tip{border-left:3px solid var(--acc);padding:4px 0 4px 12px;font-size:14px;color:#454138;margin-top:12px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:22px}
+.gal figure{margin:0;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:zoom-in}
+.gal img{width:100%;height:200px;object-fit:cover;display:block;transition:transform .5s}
+.gal figure:hover img{transform:scale(1.06)}
+.gal figcaption{font-size:12px;color:var(--mut);padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swatches{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:12px 0}
+.swatches i{flex:1;cursor:pointer;position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;min-height:38px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.psy{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.psy button{border:0;border-radius:14px;height:128px;color:#fff;text-align:left;padding:14px;font-size:22px;font-family:"Songti SC",serif;transition:transform .25s;transform-style:preserve-3d}
+.psy button:hover{transform:perspective(600px) rotateX(8deg) rotateY(-8deg) translateY(-4px)}
+.psy small{display:block;font-size:11px;letter-spacing:.2em;opacity:.85}
+.panel{background:var(--dark);color:#efe9da;border-radius:20px;padding:34px;margin:26px 0}
+.panel h3{font-size:26px;margin:0 0 6px}.panel p{color:#b7b0a0}
+.labgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.tool h3{margin:0 0 4px;font-size:20px}.tool>p{color:var(--mut);font-size:14px;margin:0 0 16px}
+label.r{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:10px;font-size:13px;margin:8px 0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.bigsw{height:110px;border-radius:12px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-family:Georgia,serif;text-shadow:0 1px 8px #0008;cursor:pointer}
+.cube-wrap{perspective:900px;height:250px;display:grid;place-items:center}
+.cube{width:150px;height:150px;position:relative;transform-style:preserve-3d;transition:transform .1s linear;cursor:grab}
+.face{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700;border:2px solid #ffffff55;backface-visibility:hidden;cursor:pointer}
+.spot{position:relative;height:280px;background:#0a0a09;border-radius:14px;overflow:hidden}
+.spot i{position:absolute;width:230px;height:230px;border-radius:50%;mix-blend-mode:screen;filter:blur(2px)}
+.board{position:relative;height:420px;background:repeating-conic-gradient(#efe9da 0 25%,#f8f5ee 0 50%) 0 0/36px 36px;border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none}
+.block{position:absolute;width:120px;height:120px;border-radius:12px;cursor:grab;display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:12px;box-shadow:0 8px 22px #0003;user-select:none}
+.block.sel{outline:3px solid var(--ink)}
+.q{border-top:1px solid var(--line);padding:20px 0}.q h4{margin:0 0 12px;font-size:16px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:7px 0}
+.opt.sel{border-color:var(--ink);background:#f0ead9}.opt.right{background:#dcebd2;border-color:#5a8a4a}.opt.wrong{background:#f3d9d4;border-color:#b04a3a}
+.ex{display:none;background:#f3efe3;border-radius:10px;padding:12px 16px;font-size:14px;margin-top:10px}
+video{width:100%;border-radius:12px;background:#000}
+.vidgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:22px}
+.cn{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cn button{height:110px;border:0;border-radius:12px;color:#fff;text-align:left;padding:12px;font-family:"Songti SC",serif;font-size:19px;cursor:pointer}
+.cn small{display:block;font-size:11px;opacity:.9}
+.master{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:44px}
+.master img{width:100%;height:340px;object-fit:cover;border-radius:16px;cursor:zoom-in}
+.ratio{display:flex;height:26px;border-radius:8px;overflow:hidden}.ratio i{display:block}
+.toast{position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:99px;z-index:99;transition:transform .3s;font-size:14px}
+.toast.show{transform:translate(-50%,0)}
+#light{position:fixed;inset:0;background:#100e0ae8;z-index:80;display:none;place-items:center;padding:30px;cursor:zoom-out}
+#light img{max-width:94vw;max-height:90vh;border-radius:10px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;font:inherit}
+footer{border-top:2px solid var(--ink);margin-top:90px;padding:36px 0;color:var(--mut);font-size:14px}
+.tool.wide{grid-column:span 2}
+canvas.play{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,#f3ecdc,#e7dcc4);cursor:grab;touch-action:pan-y}
+canvas.play:active{cursor:grabbing}
+canvas.play.dark{background:radial-gradient(120% 100% at 50% 0%,#2a251c,#14110c 70%);border-color:#3a3428}
+@media(max-width:900px){.tool.wide{grid-column:span 1}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:110px}.master{grid-template-columns:1fr}.panel{padding:22px}}
+</style></head><body>
+<header class="top"><div class="topin"><div class="logo">CHROMA<b>·</b>LAB <span style="color:var(--acc)">MAX</span></div>
+<span style="flex:1"></span>
+<div class="flowNow" title="当前章节，随页面滚动实时更新"><span class="flowLab">正在读</span><b id="flowNum">01</b><span id="flowName">首页</span><i id="flowPct">0%</i></div>
+<span style="flex:1"></span><button class="orig" id="navBtn" aria-expanded="false" aria-controls="nav" style="background:none;min-height:40px">目录 ▾</button></div>
+<div class="flowBar" aria-hidden="true"><i id="flowFill"></i></div>
+<nav id="nav" hidden aria-label="章节目录"></nav></header>
+<aside id="rail" aria-label="章节快速导航"><div id="railList"><div class="railTrack" aria-hidden="true"><i id="railFill"></i></div></div></aside>
+<main>
+<div class="hero" id="home">
+<div><div class="kicker">EXPLORE THE WORLD OF COLOR</div>
+<h1>色彩<br>实验室<em>。</em></h1>
+<p>认识色彩 → 理解色彩 → 分析色彩 → 实验色彩 → 欣赏艺术 → 商业应用 → 创造作品。原站 15 章教学内容完整保留，再加一座可以转、可以捏、可以玩的 3D 色彩立体，和一整座 3D 色彩游乐场。</p>
+<div class="stats"><div><b>16</b><span>章节</span></div><div><b>117</b><span>课程素材</span></div><div><b>28</b><span>闯关题</span></div><div><b>14+</b><span>实验工具</span></div></div>
+<p style="margin-top:26px"><a class="btn" href="#theory" style="text-decoration:none">开始学习 ↓</a> <a class="btn ghost" href="#lab" style="text-decoration:none">直接进实验室</a></p></div>
+<div class="stage"><canvas id="solid" width="720" height="720" aria-label="3D色彩立体，可拖拽旋转"></canvas>
+<div class="pickbar"><i id="pickDot"></i><b id="pickHex">#C73E2C</b><span id="pickName" style="color:var(--mut)">朱红</span>
+<button class="btn ghost" id="spinBtn">暂停旋转</button></div>
+<p class="hint">拖拽旋转色彩立体 · 滚轮缩放 · 点击任意色点，全站强调色随之改变</p></div>
+</div>
+<div id="app"></div>
+<footer>CHROMA LAB MAX · 色彩教学交互式平台 · 内容与素材来自原站课程数据（15 章完整版）· 3D 为自研 Canvas 渲染 · 第 16 章含 6 个 3D 游乐模块</footer>
+</main>
+<div id="light"><img alt=""></div><div class="toast" id="toast"></div>
+<script src="../assets/js/core/media-data.js"></script>
+<script>
+/* ============================================================
+   CHROMA LAB / core/data.js
+   全站教学内容数据 + 素材引用关系
+   素材路径来自 tools/scan-assets.js 生成的 media-data.js
+   ============================================================ */
+(function () {
+  const C = window.CL = window.CL || {};
+
+  /* ---------------- 章节架构（真实导航关系） ---------------- */
+  C.NAV = [
+    { id: 'home',        num: '01', cn: '首页',           en: 'HOME' },
+    { id: 'theory',      num: '02', cn: '色彩基础理论',   en: 'COLOR THEORY' },
+    { id: 'psychology',  num: '03', cn: '色彩心理与情感', en: 'COLOR PSYCHOLOGY' },
+    { id: 'composition', num: '04', cn: '色彩构成与搭配', en: 'COLOR COMPOSITION' },
+    { id: 'practice',    num: '05', cn: '色彩表现与实践', en: 'COLOR PRACTICE' },
+    { id: 'masters',     num: '06', cn: '大师作品赏析',   en: 'MASTER GALLERY' },
+    { id: 'application', num: '07', cn: '色彩设计应用',   en: 'DESIGN APPLICATION' },
+    { id: 'lab',         num: '08', cn: '交互色彩实验室', en: 'COLOR LAB' },
+    { id: 'chinese',     num: '09', cn: '中国传统色彩',   en: 'CHINESE COLOR' },
+    { id: 'quest',       num: '10', cn: '色彩知识闯关',   en: 'COLOR QUEST' },
+    { id: 'task',        num: '11', cn: '商业设计实战',   en: 'REAL DESIGN TASK' },
+    { id: 'works',       num: '12', cn: '个人配色作品',   en: 'MY WORKS' },
+    { id: 'dragmix',     num: '13', cn: '拖拽色彩工作台', en: 'DRAG & MIX' },
+    { id: 'contrast',    num: '14', cn: '色彩对比实验',   en: 'COLOR CONTRAST' },
+    { id: 'report',      num: '15', cn: '色彩分析报告',   en: 'COLOR REPORT' },
+    { id: 'play3d',      num: '16', cn: '3D色彩游乐场',   en: '3D PLAYGROUND' }
+  ];
+  C.navById = id => C.NAV.find(n => n.id === id);
+  C.nextPage = id => { const i = C.NAV.findIndex(n => n.id === id); return C.NAV[(i + 1) % C.NAV.length]; };
+
+  /* ---------------- 素材引用 ---------------- */
+  function media(cat) { return (window.CL_MEDIA && window.CL_MEDIA[cat]) || []; }
+  function find(cat, token) { const a = media(cat).filter(x => (x.s || '').indexOf(token) >= 0 || (x.p || '').indexOf(token) >= 0); return a.length ? a[0] : null; }
+  function path(cat, i) { const a = media(cat); return a.length ? a[i % a.length].p : ''; }
+  function img(cat, token, fallback) { const f = find(cat, token); return f ? f.p : path(cat, fallback || 0); }
+  function byFolder(cat, folder) { return media(cat).filter(x => (x.s || '').indexOf(folder) >= 0); }
+  C.media = media; C.findMedia = find; C.mediaPath = path; C.mediaImg = img; C.mediaByFolder = byFolder;
+
+  /* ---------------- 02 色彩基础理论 ---------------- */
+  const THEORY = [
+    { cn: '色彩的产生', en: 'ORIGIN OF COLOR', desc: '色彩不是物体本身的属性，而是光、物体与视觉共同作用的结果。没有光就没有色；光源光谱成分改变，物体呈现的颜色也随之改变。', points: ['可见光波长约 380–780nm', '物体选择性吸收与反射', '视锥细胞负责色觉', '同色异谱现象'], cat: 'theory', fig: 0, tokens: ['色彩的产生', '光'] },
+    { cn: '色彩三属性', en: 'THREE ATTRIBUTES', desc: '任何一种颜色都可以用色相、明度、纯度三个维度描述。三者构成色彩立体，是调色、配色与色彩分析的基本坐标。', points: ['色相 Hue：色彩的相貌', '明度 Value：明暗深浅', '纯度 Chroma：鲜艳程度', '三者相互独立又可同时变化'], cat: 'theory', fig: '58e78e517cada576fdbe58a5cd853f3b' },
+    { cn: '色相', en: 'HUE', desc: '色相由光的主波长决定，是区分红、橙、黄、绿、蓝、紫的最显著特征。色相环把连续的波长整理成可使用的秩序。', points: ['光谱七色：红橙黄绿青蓝紫', '色相环以角度表示（0–360°）', '无彩色没有色相'], cat: 'theory', fig: 0 },
+    { cn: '明度', en: 'VALUE / LIGHTNESS', desc: '明度表示色彩的明暗程度，取决于反射光的强弱。加入白色提高明度，加入黑色降低明度；明度对比是画面层次与可读性的基础。', points: ['白色明度最高，黑色最低', '黄色固有明度高，紫色低', '明度差决定图形可辨识度'], cat: 'theory', fig: 1 },
+    { cn: '纯度', en: 'CHROMA / SATURATION', desc: '纯度指色彩的鲜艳度或饱和度。原色纯度最高，混入灰、黑、白或互补色都会降低纯度。低纯度色彩更柔和、更易协调。', points: ['又称饱和度、彩度', '加灰降低纯度而不改明度', '高纯度醒目，低纯度耐看'], cat: 'theory', fig: 2 },
+    { cn: '十二色相环', en: '12-HUE WHEEL', desc: '以红、黄、蓝三原色为基础，间色与复色按色相顺序排列成环，是判断同类色、邻近色、对比色与互补色的工具。', points: ['原色 → 间色 → 复色', '相隔 15° 同类色 / 60° 邻近色', '180° 为互补色'], cat: 'theory', fig: '077cc9efa482a4397d256c6c87a0ebeb' },
+    { cn: 'RGB 色彩模式', en: 'RGB / ADDITIVE', desc: '屏幕使用红、绿、蓝三色光叠加成像，属于加色混合。数值范围 0–255，三值相等时为灰阶，全部为 255 得到白。', points: ['发光体：显示器、投影、舞台灯', 'R+G=黄，G+B=青，R+B=品红', 'HEX 是 RGB 的十六进制写法'], cat: 'theory', fig: '152fd4b7e9c89387c541f910e3312711' },
+    { cn: 'CMYK 色彩模式', en: 'CMYK / SUBTRACTIVE', desc: '印刷通过青、品红、黄、黑四色油墨吸收光线成像，属于减色混合。设计稿用于印刷时必须从 RGB 转为 CMYK 并校对色差。', points: ['油墨吸收光线，越混越暗', 'C+M=蓝，M+Y=红，C+Y=绿', 'K 用于加深暗部与节省彩墨'], cat: 'theory', fig: 1 },
+    { cn: '加色混合', en: 'ADDITIVE MIXING', desc: '色光叠加时能量相加，亮度提高，三原色光等量混合得到白光。应在「线性光」空间计算，直接平均 sRGB 数值并不准确。', points: ['亮度随混合增加', '应用于屏幕与灯光', '与颜料混合规律相反'], cat: 'theory', fig: 2 },
+    { cn: '减色混合', en: 'SUBTRACTIVE MIXING', desc: '颜料叠加时吸收增加、反射减少，混合结果通常更暗更浊。真实颜料涉及光谱反射与散射，数字模拟只能近似，不能替代实物调色。', points: ['越混越暗、越混越灰', '黄+蓝倾向绿而非灰', '互补色相混产生浊色'], cat: 'theory', fig: 3 },
+    { cn: '色彩分类', en: 'COLOR CLASSIFICATION', desc: '按有无色相分为有彩色与无彩色；按心理感受分为冷暖色、前进色与后退色、膨胀色与收缩色。分类帮助建立配色的逻辑。', points: ['有彩色 / 无彩色', '暖色：红橙黄；冷色：蓝绿紫', '高纯度暖色有前进感'], cat: 'theory', fig: 4 }
+  ];
+
+  /* ---------------- 03 色彩心理（9 色） ---------------- */
+  const PSY = [
+    { name: '红', en: 'RED', hex: '#D93A2B', chart: '50300e5ce5ab5359f6333cdba38167ad', words: ['热烈', '力量', '警示', '喜庆'], assoc: '火焰、血液、旗帜、成熟果实；最易引发生理唤醒的颜色。', culture: '在中国象征喜庆与吉祥，是婚庆与节庆的主色；在交通与安全语境中代表禁止与危险。', app: '促销标识、警示系统、食品包装、节庆视觉；大面积使用需控制明度与面积。', pairs: ['#D93A2B', '#F5E6D3', '#2B3A4A', '#E9A23B'] },
+    { name: '橙', en: 'ORANGE', hex: '#E8802B', chart: '832f5694a80667bcf4062dbb313d3f33', words: ['活力', '温暖', '亲和', '丰收'], assoc: '阳光、柑橘、秋叶、泥土；兼具红色的能量与黄色的明快。', culture: '东方语境中关联丰收、禅意与大地；现代品牌常用以传达亲民与性价比。', app: '餐饮、运动品牌、电商活动、儿童与户外产品；与深蓝构成高辨识度对比。', pairs: ['#E8802B', '#F7E4C8', '#264653', '#8C5B3F'] },
+    { name: '黄', en: 'YELLOW', hex: '#E9C43C', chart: '35cf63a296a0efa20fb5ffdae87b186d', words: ['明亮', '希望', '注意', '轻快'], assoc: '日光、向日葵、柠檬、沙砾；可见光中明度最高的有彩色。', culture: '中国古代为皇家与土地象征（中央属土）；现代通用作提醒与高亮色。', app: '高亮提示、导视系统、儿童产品、食品包装；小面积点缀比大面积铺底更有效。', pairs: ['#E9C43C', '#2B4A7A', '#F7F3E8', '#7D6608'] },
+    { name: '绿', en: 'GREEN', hex: '#4E9A6B', chart: '7cbb9574e1ce8f0f94267fdf674fa5cd', words: ['自然', '平和', '生长', '安全'], assoc: '植物、森林、水源、新生；长时间观看不易疲劳。', culture: '关联生态、健康与可持续；在部分文化中亦含宗教与生命力寓意。', app: '有机食品、医疗健康、金融通行、环保品牌；降低纯度可得到耐看的灰绿。', pairs: ['#4E9A6B', '#EAF1E5', '#8C6A4A', '#2F5D4E'] },
+    { name: '蓝', en: 'BLUE', hex: '#2B4A7A', chart: '8949380f4e5aa815b375c3554d8dbe3e', words: ['理性', '沉静', '信任', '深邃'], assoc: '天空、海洋、远山、夜色；最具后退感与空间感的颜色。', culture: '青花、蓝染构成东方器物记忆；当代企业视觉中最广泛使用的信任色。', app: '科技、金融、医疗、政务与品牌识别；与暖橙搭配可打破冷淡。', pairs: ['#2B4A7A', '#E6B980', '#EAF0F6', '#85C1E9'] },
+    { name: '紫', en: 'PURPLE', hex: '#7B5AA6', chart: '964f26473c6717b4626f073770260067', words: ['优雅', '神秘', '灵性', '创造'], assoc: '暮色、薰衣草、水晶、宗教仪典；由红蓝两极调和而成。', culture: '历史上因染料稀有长期与权力、贵族关联；东方有「紫气东来」的祥瑞意涵。', app: '美妆、艺术展览、文创与高端礼盒；低纯度紫更显高级，高纯度易显俗艳。', pairs: ['#7B5AA6', '#F0E9F5', '#D9B44A', '#3B3350'] },
+    { name: '黑', en: 'BLACK', hex: '#1C1C1A', chart: 'a9b52c547975921b9723486ee7531176', words: ['庄重', '克制', '力量', '未知'], assoc: '夜、墨、阴影、剪影；吸收几乎所有可见光。', culture: '中国水墨以墨分五色，黑并非「无色」而是层次最丰富的色域。', app: '高端品牌、编辑排版、展陈空间；作为背景能显著提升主体纯度与亮度。', pairs: ['#1C1C1A', '#F6F5F1', '#C9A961', '#8E8E84'] },
+    { name: '白', en: 'WHITE', hex: '#F4F2EA', chart: 'a9b52c547975921b9723486ee7531176', words: ['纯净', '留白', '开始', '空'], assoc: '雪、纸、光、空白；反射几乎所有可见光。', culture: '东方美学中「计白当黑」，留白是构图的一部分而非剩余。', app: '极简版式、医疗与科技、 gallery 展墙；承担呼吸感与层级分隔。', pairs: ['#F4F2EA', '#1C1C1A', '#9AA6A2', '#C0392B'] },
+    { name: '灰', en: 'GREY', hex: '#8C8B82', chart: 'a9b52c547975921b9723486ee7531176', words: ['中性', '理性', '含蓄', '过渡'], assoc: '雾、水泥、金属、旧纸；无彩色中最具调和力。', culture: '莫兰迪色系以低纯度灰调著称，体现克制的现代审美。', app: '背景、次级信息、界面骨架；是连接高纯度冲突色的缓冲带。', pairs: ['#8C8B82', '#EFEEE9', '#514C73', '#A68160'] }
+  ];
+
+  const CHARTS = [
+    { token: '50300e5ce5ab5359f6333cdba38167ad', cn: '红色系', en: 'RED FAMILY' },
+    { token: '832f5694a80667bcf4062dbb313d3f33', cn: '橙色系', en: 'ORANGE FAMILY' },
+    { token: '35cf63a296a0efa20fb5ffdae87b186d', cn: '黄色系', en: 'YELLOW FAMILY' },
+    { token: '7cbb9574e1ce8f0f94267fdf674fa5cd', cn: '绿色系', en: 'GREEN FAMILY' },
+    { token: '8949380f4e5aa815b375c3554d8dbe3e', cn: '青色系', en: 'CYAN FAMILY' },
+    { token: '964f26473c6717b4626f073770260067', cn: '紫色系', en: 'PURPLE FAMILY' },
+    { token: 'a9b52c547975921b9723486ee7531176', cn: '无彩色系', en: 'ACHROMATIC' }
+  ];
+
+  /* ---------------- 04 色彩构成与搭配 ---------------- */
+  const COMPOSITION = [
+    { cn: '色彩对比', en: 'COLOR CONTRAST', desc: '把两种以上颜色并置，因差异产生视觉张力。差异越大对比越强，但过强会削弱整体秩序。', tip: '先确定主调，再选择 1–2 个维度做对比。' },
+    { cn: '色彩调和', en: 'COLOR HARMONY', desc: '通过统一色相、降低纯度、重复用色或插入无彩色，让多个颜色形成有序关系。', tip: '冲突色之间加入灰或白，是最稳妥的调和手段。' },
+    { cn: '冷暖对比', en: 'WARM / COOL', desc: '暖色前进、冷色后退。冷暖并置可建立空间层次与情绪焦点。', tip: '大面积冷 + 小面积暖，画面稳定且有焦点。' },
+    { cn: '明度对比', en: 'VALUE CONTRAST', desc: '明暗差决定图形能否被读出来。纯度再高，明度接近时轮廓依然模糊。', tip: '把设计稿转成灰度检查，是验证明度关系的常用方法。' },
+    { cn: '纯度对比', en: 'CHROMA CONTRAST', desc: '高纯度色与低纯度色并置，鲜艳色自然成为视觉中心。', tip: '用大面积灰调托住一小块高纯度点缀色。' },
+    { cn: '面积对比', en: 'AREA CONTRAST', desc: '色彩力量与面积成正比。相同颜色面积不同，主导感完全不同。', tip: '主色 70% / 辅助 25% / 点缀 5% 是常用起点。' },
+    { cn: '同类色', en: 'SAME HUE', desc: '色相相同，仅靠明度与纯度变化，最统一也最需层次。', tip: '拉开至少 3 级明度，避免发闷。' },
+    { cn: '邻近色', en: 'ANALOGOUS', desc: '色相环上相隔约 30–60°，共享成分多，柔和自然。', tip: '适合自然、人文与长期阅读的版面。' },
+    { cn: '互补色', en: 'COMPLEMENTARY', desc: '相隔 180°，对比最强，互为补色能彼此提升鲜艳感。', tip: '降低其中一方的纯度或面积，避免刺眼。' },
+    { cn: '分裂互补色', en: 'SPLIT COMPLEMENTARY', desc: '取互补色两侧邻色，保留对比又增加缓冲。', tip: '比直接互补更适合多色版面。' },
+    { cn: '三角色', en: 'TRIADIC', desc: '色相环等分 120° 的三色，活泼而均衡。', tip: '选一色主导，另两色降纯度或缩面积。' },
+    { cn: '四角色', en: 'TETRADIC', desc: '两组互补色构成矩形，色彩最丰富也最难控制。', tip: '必须靠面积与明度建立明确主次。' }
+  ];
+
+  /* ---------------- 05 色彩表现与实践 ---------------- */
+  const PRACTICE = [
+    { cn: '水彩混色', en: 'WATERCOLOR', desc: '利用水的流动性让颜料在纸面自然渗化，控制含水量与叠色时机，得到透明而不可完全复制的层次。' },
+    { cn: '颜料调色', en: 'PIGMENT MIXING', desc: '从少量高纯度颜料开始，逐步加入互补色或白粉降低纯度；记录配比是复现颜色的唯一方法。' },
+    { cn: '数字调色', en: 'DIGITAL MIXING', desc: '在 RGB / HSL 空间调整数值，理解 HEX 与色值的对应关系；屏幕显示需考虑色域与设备差异。' },
+    { cn: '色彩渐变', en: 'GRADIENT', desc: '通过多节点、角度与线性/径向方式建立连续过渡，注意中间色是否出现灰浊（插值路径问题）。' },
+    { cn: '色彩关系训练', en: 'COLOR RELATION', desc: '限定三到五色完成同一构图，分别以明度、纯度、冷暖为主导，比较关系变化带来的情绪差异。' },
+    { cn: '色彩写生', en: 'PLEIN AIR', desc: '观察同一景物在不同时间光色下的变化，训练对条件色与环境色的判断，而非固有色。' },
+    { cn: '色彩表现练习', en: 'EXPRESSION', desc: '以特定情绪命题（静谧、躁动、怀旧）组织配色，并用文字说明色彩逻辑与依据。' }
+  ];
+
+  /* ---------------- 06 大师作品赏析（严格按素材五位艺术家） ---------------- */
+  function work(title, en, token, palette, ratios, meta) {
+    return Object.assign({ title, en, token, palette, ratios }, meta);
+  }
+  const MASTERS = [
+    {
+      id: 'vangogh', name: '梵高', en: 'VINCENT VAN GOGH', years: '1853 — 1890', school: '后印象派', folder: '梵高',
+      intro: '荷兰画家。他用浓稠的笔触与高纯度色彩把情绪直接写在画布上：黄色是生命的炽热，蓝色是夜的涌动。梵高并不追求物体固有色，而是让色彩承担表达，互补色并置与笔触方向共同构成画面的节奏。',
+      colorNote: '典型手法是高纯度黄与深蓝的互补对抗，靠明度分层避免刺眼；《向日葵》几乎全画为黄，却以柠檬黄、铬黄、赭黄拉出丰富层次。',
+      works: [
+        work('向日葵', 'SUNFLOWERS', '1af48c9009757b443917fc9edc0a2beb',
+          ['#E9C46A', '#F1C40F', '#B7950B', '#E67E22', '#4E6B3A'], [28, 26, 20, 14, 12],
+          { warm: '强暖调', light: '高明度，中短调对比', sat: '高纯度为主，局部以赭色降纯度', expr: '同类色构成：以黄色系内部的明度与纯度差建立层次，少量绿色形成弱互补。', desc: '十五朵向日葵在浅黄背景前铺开，从柠檬黄到赭黄层层递进，蓝色签名单线是画面中唯一的冷色呼吸。' }),
+        work('星月夜', 'THE STARRY NIGHT', '252a645f8b55ded8e8a239e02a5b9a75',
+          ['#2B4A7A', '#1E2A1F', '#85C1E9', '#F5D76E', '#4A5A8A'], [34, 20, 20, 14, 12],
+          { warm: '大冷小暖', light: '中低明度，星光为高明度焦点', sat: '蓝紫中高纯度，柏树近黑', expr: '面积对比 + 冷暖对比：约九成冷蓝托住几抹暖黄，让星光不刺眼、夜色不压抑。', desc: '旋涡状笔触把夜空变成流动的色带，柏树以近黑的深绿向上贯穿，村庄的水平线稳定了整幅构图。' })
+      ]
+    },
+    {
+      id: 'monet', name: '莫奈', en: 'CLAUDE MONET', years: '1840 — 1926', school: '印象派', folder: '莫奈',
+      intro: '法国印象派的核心人物。他坚持在户外直接面对光线作画，用细碎笔触记录同一对象在不同时刻的条件色。对莫奈而言，阴影不是黑色，而是带有环境反射的蓝紫与灰绿。',
+      colorNote: '大量使用低纯度、中等明度的复合色，色相在蓝紫—黄绿之间微弱移动；色彩之间彼此渗透，几乎没有孤立的高纯度块面。',
+      works: [
+        work('花园小径（维特伊）', 'GARDEN PATH AT VÉTHEUIL', '9b0010273e2413dc1465815181bb3e50',
+          ['#F5CBA7', '#7DCEA0', '#5D8AA8', '#F2C14E', '#9BC4D2'], [26, 28, 18, 18, 10],
+          { warm: '冷暖交错，整体偏暖', light: '高明度，柔和短调', sat: '中低纯度，色块细碎', expr: '空间混合：小笔触并列，在观者眼中合成，形成空气感与光斑。', desc: '两侧向日葵把视线引向小径尽头的孩童，暖黄路面与蓝绿花叶交错，笔触随光照方向跳动。' }),
+        work('睡莲', 'WATER LILIES', 'e63f0f75becbbab7fe39879577dc9152',
+          ['#5D6D7E', '#A3E4D7', '#F5CBA7', '#D2B4DE', '#7DCEA0'], [26, 22, 20, 18, 14],
+          { warm: '中性偏冷', light: '中高明度，弱对比', sat: '整体低纯度，粉紫与灰蓝为主', expr: '低纯度调和：灰蓝、青绿、粉白、淡紫共处一个柔和区间，没有颜色跳出来。', desc: '水面、倒影与睡莲的边界被刻意消解，颜色互相溶解，观者难以区分天光与水色。' })
+      ]
+    },
+    {
+      id: 'cross', name: '克罗斯', en: 'HENRI-EDMOND CROSS', years: '1856 — 1910', school: '新印象派 / 点彩', folder: '克罗斯',
+      intro: '法国新印象派画家，与修拉、西涅克共同发展分色主义。他以清晰的色点并置代替调色板上的物理混合，让观者在一定距离外完成「视觉混合」，画面因此带有闪烁的光感。',
+      colorNote: '粉紫、橙黄与蓝绿的高频并置是标志性语言；纯度高但每块面积极小，整体仍保持明亮通透。',
+      works: [
+        work('松林午后', 'PINES BY THE SEA', '7726e6075eae729e515613e9426eb408',
+          ['#C9A0A6', '#E9C46A', '#3F5E7A', '#8C7CA8', '#D9C7B8'], [30, 22, 20, 16, 12],
+          { warm: '暖粉紫主导', light: '中高明度', sat: '中高纯度，色点并置', expr: '空间视觉混合 + 冷暖对比：粉紫地面与蓝绿树冠互为补色倾向。', desc: '松枝以橙黄勾出，海面与远山用冷蓝紫点描，整个前景铺满粉紫与橙黄的细小笔触。' }),
+        work('粉云与柏树', 'PINK CLOUDS', 'b3faddab4ac01714807990477b45c3a9',
+          ['#E8A0A8', '#6C7FB8', '#3F6B57', '#F0D9A8', '#8A5C7A'], [28, 24, 20, 16, 12],
+          { warm: '上暖下冷', light: '高明度', sat: '中纯度，色点细密', expr: '面积对比：大面积粉橙云团压住下方深绿蓝紫的地面。', desc: '团状树冠被处理成粉橙与紫红的色点集合，柏树以深蓝紫竖线稳定构图。' })
+      ]
+    },
+    {
+      id: 'matisse', name: '马蒂斯', en: 'HENRI MATISSE', years: '1869 — 1954', school: '野兽派', folder: '马蒂斯',
+      intro: '法国野兽派代表。他把色彩从「描述物象」中解放出来，用平涂的高纯度色块直接组织画面结构。颜色不再服务于透视，而服务于平衡、节奏与愉悦。',
+      colorNote: '红与绿、橙与蓝等互补色大面积平涂，靠面积比例与白色间隔取得平衡；黑色被用于轮廓与收边。',
+      works: [
+        work('红色室内（窗边）', 'RED INTERIOR', '86f92593f18a770610b817f6bf1ed5d5',
+          ['#C0392B', '#2E86C1', '#27AE60', '#F1C40F', '#8E44AD'], [38, 20, 18, 14, 10],
+          { warm: '强暖调主导', light: '中明度，强对比', sat: '高纯度平涂', expr: '互补色对比：红墙与绿桌、蓝椅形成直接对抗，靠面积差建立秩序。', desc: '红色墙面与桌面的绿色圆心互为补色，窗外蓝海是冷色的出口，紫色花束从中调和。' }),
+        work('海滩遮阳伞', 'BEACH WITH PARASOL', '4f0ef4082e03c019f20c0cc01584df7e',
+          ['#E67E22', '#1F5FA8', '#F4D03F', '#D33F2E', '#6A4C93'], [30, 26, 22, 14, 8],
+          { warm: '上暖下暖，中海冷', light: '高明度', sat: '极高纯度', expr: '三角色构成：橙、蓝、黄三大色块分区平涂，红伞为焦点。', desc: '橙天、黄沙、蓝海被压缩成三条色带，红伞与蓝躺椅构成画面唯一的强互补点。' })
+      ]
+    },
+    {
+      id: 'luo', name: '罗尔纯', en: 'LUO ERCHUN', years: '1930 — 2018', school: '中国现代油画', folder: '罗尔纯',
+      intro: '中国现代油画家，长期以浓烈而概括的色彩描绘乡土与城市风景。他把中国画的写意笔性与西方现代派的色块结构结合，形成高纯度、强对比、造型简练的个人语言。',
+      colorNote: '黄绿与蓝紫的大面积对照是常见结构，赭红与土黄用于稳定画面；色彩服务于形体的概括而非细节描摹。',
+      works: [
+        work('城市印象 · 河畔', 'RIVERSIDE CITY', '6dc3d65c63fe1e5138cd02a193f3def3',
+          ['#C8D96F', '#4A5A8A', '#8E5B4C', '#A9BCC9', '#D8A94B'], [28, 24, 18, 18, 12],
+          { warm: '天空暖、建筑冷', light: '中明度，中长调', sat: '中高纯度，局部灰蓝', expr: '冷暖对比 + 纯度对比：黄绿天空与蓝紫建筑群相抗，河面以灰蓝降低纯度。', desc: '黄绿色天空压在深蓝紫的城市剪影上，河面用灰蓝与粉紫的碎笔触承接倒影。' }),
+        work('漓江山水', 'LI RIVER LANDSCAPE', 'ca601787b60af9f6f4c5ebd4d9e5bb39',
+          ['#7DCEA0', '#2E86C1', '#D9B44A', '#A8D5C2', '#C0503A'], [32, 22, 20, 18, 8],
+          { warm: '整体偏冷，地面暖', light: '高明度', sat: '高纯度，色块概括', expr: '邻近色（绿—蓝）为主，橙黄地面与红色小屋作点缀。', desc: '青绿峰林以大块面竖立，蓝色勾出山体结构，橙黄田地与一点朱红屋顶点醒画面。' })
+      ]
+    }
+  ];
+
+  /* 名画色彩分析案例卡（素材自带 HEX 色板） */
+  const CASES = [
+    { token: '0cc2f8b5d254ae40d2b76743e286b937', title: '睡莲', artist: '莫奈', colors: ['#5D6D7E', '#A3E4D7', '#F5CBA7', '#D2B4DE', '#7DCEA0'], note: '灰蓝、青绿、粉白、淡紫、荷绿，全在一个柔和区间里，没有一个颜色跳出来，颜色都溶在了一起。' },
+    { token: '1799c08b437e3f840667346a1a642cf9', title: '星月夜', artist: '梵高', colors: ['#2B4A7A', '#F5D76E', '#85C1E9', '#1E2A1F', '#4A5A8A'], note: '整幅画九成是蓝，星星和月亮只点了几抹黄。正是这种大冷小暖的比例，让黄不刺眼、蓝不压抑。' },
+    { token: '23c8ef8b701ebc67e5b585c79e715255', title: '呐喊', artist: '蒙克', colors: ['#E76F51', '#264653', '#F4A261', '#6D4C41', '#1D1D1D'], note: '血红的天从上方压下来，蓝紫的海湾往后退，橙红与蓝紫在画面中央狠狠对冲，用色彩引导视觉落脚。' },
+    { token: 'ae6e79eb349c96fb1f5b8816f123e41e', title: '向日葵', artist: '梵高', colors: ['#F1C40F', '#B7950B', '#E67E22', '#7D6608', '#F9E79F'], note: '全画都是黄，却一点也不单调——柠檬黄、铬黄、金盏黄、赭黄，靠明度和深浅一层层拉开。' },
+    { token: 'cb64e55bc6479d8213cf4c43ec565a03', title: '戴珍珠耳环的少女', artist: '维米尔', colors: ['#1A1A2E', '#4A6FA5', '#C9A961', '#E8C39E', '#8B7355'], note: '深藏蓝的头巾、暖金的头巾尾、棕色衣服、白皙皮肤，全部压在近黑的背景上。深色背景是提亮主体的最好办法。' }
+  ];
+
+  /* ---------------- 07 色彩设计应用 ---------------- */
+  const APPLICATIONS = [
+    { cn: '平面设计', en: 'GRAPHIC DESIGN', desc: '色彩建立版面的层级与阅读顺序：主色定调、辅助色分组、点缀色引导视线。编辑设计中常用大面积留白与单一强调色控制节奏。', tip: '先用灰阶确认信息层级，再上色。' },
+    { cn: '品牌视觉', en: 'BRAND IDENTITY', desc: '品牌色需要在不同媒介中稳定复现，并具备与竞品区分的识别性。通常会同时定义主色、辅助色、中性色与使用比例。', tip: '同时给出 RGB / CMYK / 专色参考值。' },
+    { cn: '包装设计', en: 'PACKAGING', desc: '货架环境中的色彩承担「三秒识别」任务：品类色建立预期，差异化色制造记忆点，材质与印刷工艺会显著改变实际呈色。', tip: '必须打样确认，屏幕色不等于印刷色。' },
+    { cn: '商业摄影', en: 'COMMERCIAL PHOTOGRAPHY', desc: '通过背景色、道具色与色温控制统一画面情绪；低纯度背景能让产品主体更突出，同色系搭配则营造高级感。', tip: '先定色调，再布光，后期只做微调。' },
+    { cn: 'UI 界面', en: 'UI DESIGN', desc: '界面色彩首先服务于功能与可读性：状态色具有约定含义，正文与背景需满足对比度要求，强调色应克制使用。', tip: '正文对比度建议 ≥ 4.5:1。' },
+    { cn: '广告海报', en: 'ADVERTISING POSTER', desc: '远距离阅读要求高明度对比与少量强色；互补色组合能在复杂环境中快速抓住注意力。', tip: '缩略图测试：缩小后仍能读出主色与主体。' },
+    { cn: '产品视觉', en: 'PRODUCT VISUAL', desc: '产品色需要兼顾材质、批次一致性与系列化延展；同一系列常用同一色相的不同明度建立家族感。', tip: '建立色板规范，避免逐个单独调色。' }
+  ];
+
+  /* ---------------- 09 中国传统色彩 ---------------- */
+  const CN_GROUPS = [
+    { token: '45ae2c3744c90957b75e110b381fb4f1', name: '铜黛', en: 'BRONZE & DARK', poem: '金属沉静，旧光自有温度。', theme: '青铜器、旧金属与织物氧化后的沉稳色域，适合文博、雅致的空间与器物视觉。',
+      colors: [
+        { n: '雾铜', rgb: [226, 206, 184] }, { n: '黛棕', rgb: [147, 119, 99] }, { n: '茶晶', rgb: [193, 166, 143] },
+        { n: '旧金', rgb: [172, 147, 113] }, { n: '灰绢', rgb: [227, 221, 214] }
+      ] },
+    { token: '7f7df9ce0c8ce68dc652e9d6ecdde6f1', name: '绯岩', en: 'CRIMSON STONE', poem: '岩色起伏，暖意落在结构里。', theme: '岩壁、陶土与赭石的红暖色域，取自壁画与彩塑，适合东方叙事与节庆视觉。',
+      colors: [
+        { n: '珊赭', rgb: [214, 130, 112] }, { n: '岩粉', rgb: [229, 173, 162] }, { n: '陶绯', rgb: [189, 98, 100] },
+        { n: '砂米', rgb: [231, 219, 204] }, { n: '烟褐', rgb: [143, 110, 104] }
+      ] },
+    { token: 'cd8e4335da4682a32bdefa534a544a29', name: '釉青', en: 'GLAZED CELADON', poem: '釉色流转，冷润里藏层次。', theme: '青瓷、釉面开片与冷玉的青灰色域，对应宋代器物审美，适合茶、香、文房与极简东方设计。',
+      colors: [
+        { n: '釉青', rgb: [163, 190, 188] }, { n: '湖缥', rgb: [123, 160, 163] }, { n: '冷瓷', rgb: [205, 221, 223] },
+        { n: '墨青', rgb: [86, 112, 118] }, { n: '银贝', rgb: [236, 238, 235] }
+      ] }
+  ];
+  /* 补充经典传统色（用于色谱完整性与自动配色） */
+  const CN_EXTRA = [
+    { n: '胭脂', hex: '#9D2933', culture: '由红花汁制成，古典妆容与织物中的浓艳红。', source: '《本草纲目》及历代染织文献', app: '国风美妆、礼盒、印章' },
+    { n: '朱砂', hex: '#FF461F', culture: '硫化汞矿物颜料，用于丹青、印泥与宫墙，色相极稳。', source: '矿物颜料传统', app: '印章、节庆、视觉焦点' },
+    { n: '石青', hex: '#1685A9', culture: '蓝铜矿研磨而成，青绿山水与敦煌壁画的主色之一。', source: '传统矿物色', app: '壁画复原、文创、插画' },
+    { n: '月白', hex: '#D6ECF0', culture: '并非纯白，是极淡的蓝，常见于清代服饰与瓷器。', source: '传统服色', app: '留白、底纹、器物' },
+    { n: '黛蓝', hex: '#4A4266', culture: '近黑的深青紫，用于眉黛与远山，含蓄而有深度。', source: '传统服色与绘画', app: '背景、文字、深色主调' },
+    { n: '竹青', hex: '#789262', culture: '竹皮之色，灰绿中带黄，是文人审美的代表色。', source: '植物色命名体系', app: '自然主题、包装、空间' },
+    { n: '秋香色', hex: '#D2B42C', culture: '黄中带绿的沉稳色，常见于织物与明清家具配色。', source: '传统织染', app: '秋季主题、复古视觉' },
+    { n: '绛紫', hex: '#8C4356', culture: '深红偏紫，多用于官服与礼器，庄重而不张扬。', source: '传统服色', app: '礼盒、展陈、标题' },
+    { n: '天青', hex: '#87C4C4', culture: '汝窑「雨过天青云破处」，中国最著名的釉色意象。', source: '宋代汝窑', app: '茶器、极简品牌、留白' },
+    { n: '缃色', hex: '#F0C239', culture: '浅黄色帛，古代书衣与卷轴常用色。', source: '传统织物色', app: '书籍装帧、纸张底纹' },
+    { n: '墨色', hex: '#50616D', culture: '水墨画中「墨分五色」，浓淡干湿皆可成层次。', source: '水墨传统', app: '线条、文字、结构' },
+    { n: '牙色', hex: '#EEDEB9', culture: '接近象牙的暖白，比纯白更温和，常作纸绢底色。', source: '传统器物色', app: '背景、纸感、留白' }
+  ];
+  const CN_CULTURE = [
+    { t: '色彩与礼制', d: '自周代起，色彩被纳入礼制：青、赤、黄、白、黑对应五行与方位，服色、建筑彩画与器物用色皆有等级规范。' },
+    { t: '敦煌壁画色彩', d: '以石青、石绿、土红、赭石等矿物色为主，历经氧化与褪色形成今日所见的沉稳灰调，是传统色研究的重要样本。' },
+    { t: '青花瓷色彩', d: '钴料在透明釉下呈现蓝，白地蓝纹构成最克制的东方配色；发色随窑温与钴料产地变化，形成层次丰富的青蓝谱系。' },
+    { t: '青绿山水', d: '以石青、石绿层层罩染，色不掩墨，形成「青绿为质、金碧为纹」的装饰性色彩体系。' },
+    { t: '传统建筑配色', d: '官式建筑以朱红墙柱、青绿彩画、灰瓦与白石台基构成强对比；民居则多用木色、粉墙与黛瓦的素雅组合。' },
+    { t: '传统服饰配色', d: '受染材与礼制双重影响，讲究「正色」与「间色」的搭配，常用低纯度底色配高纯度缘饰，层次分明。' }
+  ];
+
+  /* ---------------- 11 商业设计实战任务 ---------------- */
+  const TASKS = [
+    { id: 't1', name: '饮料品牌配色', en: 'BEVERAGE BRAND', background: '一款面向 18–28 岁人群的气泡水即将上市，希望在货架上与同类产品明显区分。', goal: '建立清爽、有活力且具备货架识别度的品牌主色与辅助色体系。', audience: '年轻都市消费者，偏好轻负担、有设计感的产品。', limits: '不超过 4 色；主色需能用于瓶身大面积印刷；避免与常见竞品蓝白配色雷同。', colorReq: '建议高辨识度主色 + 中性底色 + 少量高纯度点缀；需说明冷藏环境下的色彩联想。' },
+    { id: 't2', name: '护肤品包装配色', en: 'SKINCARE PACKAGING', background: '主打「低敏、成分透明」的护肤系列，需要一套能传达安全与专业感的包装色。', goal: '以低纯度色域建立信任感，同时保证产品线内不同单品可区分。', audience: '25–40 岁注重成分与质感的消费者。', limits: '主色纯度不宜过高；需考虑白色/浅色瓶体与烫印工艺；至少给出 3 个单品区分色。', colorReq: '推荐无彩色 + 低纯度有彩色的组合；说明如何通过明度差而非色相差做系列区分。' },
+    { id: 't3', name: '音乐节宣传海报配色', en: 'MUSIC FESTIVAL POSTER', background: '户外电子音乐节主视觉，需要在远距离与夜间灯光环境下依然醒目。', goal: '用高对比配色制造能量感与记忆点，并适配海报、票券与社交媒体延展。', audience: '18–35 岁乐迷，夜间活动场景。', limits: '不超过 3 个主色；必须在缩略图尺寸下仍可辨识；避免大面积纯黑导致印刷糊版。', colorReq: '建议使用互补或三角色结构；说明荧光色在 CMYK 印刷中的替代方案。' },
+    { id: 't4', name: '文创产品系列配色', en: 'CULTURAL PRODUCTS', background: '以地方博物馆馆藏纹样为灵感的文具系列，需兼顾文化内涵与日常使用。', goal: '从传统色谱中提取一套现代可用的系列配色，形成统一的家族感。', audience: '文博爱好者与学生群体。', limits: '至少 1 色取自中国传统色；整体需降低纯度以适应批量印刷；系列内不少于 4 款。', colorReq: '说明传统色的现代转译方法，以及数字色值仅为视觉参考的注意事项。' },
+    { id: 't5', name: '品牌视觉识别配色', en: 'VISUAL IDENTITY', background: '一家独立设计工作室需要完整的品牌色系统，应用于名片、网站、提案文件与空间导视。', goal: '定义主色、辅助色、中性色与使用比例，并给出跨平台色值规范。', audience: '同行、甲方与潜在合作方，强调专业与克制。', limits: '需同时提供 RGB / CMYK 参考值；正文与背景必须通过对比度检查；禁止依赖渐变作为识别元素。', colorReq: '给出 70/25/5 面积分配建议，并说明深色模式下的色彩调整策略。' }
+  ];
+
+  /* ---------------- 示例色板 ---------------- */
+  const PALETTES = [
+    { name: '莫兰迪 · 静物', en: 'MORANDI STILL LIFE', colors: ['#514C73', '#A6A59F', '#8C8880', '#F2EFEB', '#A68160'], note: '低纯度灰调，靠明度差而非色相差建立层次。' },
+    { name: '美式复古', en: 'AMERICAN RETRO', colors: ['#DCC9A9', '#B83A2D', '#4E6851', '#2B2B2B', '#E8DCC3'], note: '米色打底，砖红与橄榄绿形成怀旧对比。' },
+    { name: '现代商业 · 青', en: 'MODERN TEAL', colors: ['#2E7C7B', '#F4F1E8', '#1F2A2E', '#7FB3B0', '#C9A961'], note: '冷青主色 + 暖金点缀，兼具理性与质感。' }
+  ];
+
+  /* ---------------- 10 色彩知识闯关（7 级 × 4 题） ---------------- */
+  const QUEST = [
+    { level: 1, name: '认识色彩', en: 'DISCOVER COLOR', qs: [
+      { type: 'single', q: '色彩产生的基本条件中，下列哪一项是不可或缺的？', opts: ['颜料颗粒', '光源', '纸张纹理', '画布尺寸'], a: [1], ex: '没有光就没有色。色彩是光源光谱、物体选择性反射与人眼视觉共同作用的结果。' },
+      { type: 'single', q: '人眼可见光的波长范围大约是？', opts: ['100–380 nm', '380–780 nm', '780–1200 nm', '1200–2000 nm'], a: [1], ex: '可见光约 380–780 nm，短于 380 nm 为紫外，长于 780 nm 为红外。' },
+      { type: 'judge', q: '物体呈现红色，是因为它反射了红光并吸收了大部分其他波长的光。', opts: ['正确', '错误'], a: [0], ex: '正确。物体色来自选择性吸收与反射，而非物体自身发光。' },
+      { type: 'single', q: '在色彩分类中，黑、白、灰属于哪一类？', opts: ['有彩色', '无彩色', '高纯度色', '暖色'], a: [1], ex: '黑、白、灰没有色相与纯度，称为无彩色（消色）。' }
+    ]},
+    { level: 2, name: '色彩三属性', en: 'THREE ATTRIBUTES', qs: [
+      { type: 'single', q: '下列哪一组完整构成了色彩三属性？', opts: ['色相、明度、纯度', '红、绿、蓝', '冷暖、面积、肌理', '亮度、对比度、饱和度'], a: [0], ex: '色相 Hue、明度 Value/Lightness、纯度 Chroma/Saturation，是描述任何颜色的三个独立维度。' },
+      { type: 'single', q: '在一杯红色颜料中逐渐加入白色，主要改变的是？', opts: ['色相', '明度升高、纯度降低', '纯度升高', '色相转为橙色'], a: [1], ex: '加白提高明度并降低纯度，色相基本不变（实际颜料会有轻微偏移）。' },
+      { type: 'single', q: 'HSL 中 S = 0% 时，颜色一定是？', opts: ['纯黑', '纯白', '灰阶色', '最高纯度'], a: [2], ex: '饱和度为 0 时只有明度变化，呈现从黑到白的灰阶。' },
+      { type: 'multiple', q: '下列哪些做法可以降低一个颜色的纯度？（多选）', opts: ['加入灰色', '加入其互补色', '加入白色', '提高明度滑块到 100%'], a: [0, 1, 2], ex: '混入灰、互补色或白/黑都会降低纯度；单纯提高明度到 100% 得到的是白色，不是「降低纯度」的常规手段。' }
+    ]},
+    { level: 3, name: '色彩混合', en: 'COLOR MIXING', qs: [
+      { type: 'single', q: '加色混合（色光）的三原色是？', opts: ['青、品红、黄', '红、绿、蓝', '红、黄、蓝', '黑、白、灰'], a: [1], ex: '屏幕与灯光使用 RGB 加色三原色；印刷用 CMY 减色三原色。' },
+      { type: 'single', q: 'RGB 三色光等量叠加到最大值，结果是？', opts: ['黑色', '白色', '中灰', '黄色'], a: [1], ex: '加色混合能量相加，R+G+B 达到最大即白光。' },
+      { type: 'judge', q: '把黄色与蓝色的 RGB 数值直接取平均，就能准确模拟真实颜料混合的结果。', opts: ['正确', '错误'], a: [1], ex: '错误。真实颜料是光谱吸收与散射的减色过程，黄色与蓝色相混通常偏绿，简单平均会得到灰。应使用 Kubelka-Munk 等近似模型，且需注明是数字模拟。' },
+      { type: 'single', q: '印刷中为了加深暗部、减少彩色油墨叠印而额外加入的是？', opts: ['C 青', 'M 品红', 'Y 黄', 'K 黑'], a: [3], ex: 'CMYK 中的 K（Key/Black）负责暗部层次与文字，同时降低彩墨用量。' }
+    ]},
+    { level: 4, name: '色彩搭配', en: 'COLOR HARMONY', qs: [
+      { type: 'single', q: '在十二色相环上，互补色之间相隔多少度？', opts: ['30°', '60°', '120°', '180°'], a: [3], ex: '互补色位于色相环正对面，相差 180°，对比最强。' },
+      { type: 'single', q: '「主色 70% / 辅助 25% / 点缀 5%」主要体现的是哪种对比？', opts: ['明度对比', '面积对比', '纯度对比', '同时对比'], a: [1], ex: '色彩力量与面积成正比，面积分配决定谁主导画面。' },
+      { type: 'single', q: '三角色（Triadic）配色的色相间隔是？', opts: ['60°', '90°', '120°', '180°'], a: [2], ex: '色相环等分三份，每份 120°，活泼且均衡。' },
+      { type: 'judge', q: '把设计稿转成灰度后仍然清晰可读，说明明度关系基本成立。', opts: ['正确', '错误'], a: [0], ex: '正确。灰度检查是验证明度对比、避免「色相不同但明度相同导致糊在一起」的常用方法。' }
+    ]},
+    { level: 5, name: '色彩心理', en: 'COLOR PSYCHOLOGY', qs: [
+      { type: 'single', q: '在中国传统语境中，红色最常关联的文化含义是？', opts: ['哀悼与肃穆', '喜庆与吉祥', '理性与科技', '清冷与距离'], a: [1], ex: '红色在婚庆、节庆与礼俗中象征喜庆吉祥；而在安全标识语境中则代表警示，含义依赖上下文。' },
+      { type: 'single', q: '下列哪一颜色最常用于传达「信任、理性、专业」的企业形象？', opts: ['橙', '蓝', '黄', '品红'], a: [1], ex: '蓝色在科技、金融、医疗与政务品牌中使用最广，具有后退感与稳定感。' },
+      { type: 'multiple', q: '关于色彩心理，下列表述正确的是？（多选）', opts: ['色彩联想受文化背景影响', '同一颜色在不同场景中含义可能不同', '色彩偏好测试等同于科学心理诊断', '明度与纯度会改变颜色的情绪感受'], a: [0, 1, 3], ex: '色彩心理是统计倾向与设计经验，不是诊断工具；趣味测试仅供艺术体验，不能作心理结论。' },
+      { type: 'single', q: '低纯度、含灰的色彩组合最常给人的感受是？', opts: ['刺眼躁动', '含蓄克制、耐看', '荧光警示', '高能量运动感'], a: [1], ex: '莫兰迪式灰调降低了生理刺激，更显含蓄、高级与耐看。' }
+    ]},
+    { level: 6, name: '大师作品赏析', en: 'MASTER GALLERY', qs: [
+      { type: 'single', q: '《向日葵》几乎全画为黄色却不显单调，主要依靠什么建立层次？', opts: ['加入大量黑色', '黄色系内部的明度与纯度差', '完全平涂', '只用一种黄'], a: [1], ex: '梵高用柠檬黄、铬黄、金盏黄、赭黄等不同明度与纯度的黄拉开层次，属同类色构成。' },
+      { type: 'single', q: '《星月夜》中「约九成蓝、少量暖黄」体现的是？', opts: ['纯度对比', '面积对比 + 冷暖对比', '同类色调和', '无彩色构成'], a: [1], ex: '大面积冷蓝托住小面积暖黄，让黄不刺眼、蓝不压抑，是典型的面积与冷暖对比。' },
+      { type: 'single', q: '以细小色点并置、让观者在远处完成「视觉混合」的流派是？', opts: ['立体派', '新印象派 / 点彩', '表现主义', '超现实主义'], a: [1], ex: '修拉、西涅克与克罗斯发展分色主义，用色点并置代替调色板上的物理混合。' },
+      { type: 'single', q: '马蒂斯作为野兽派代表，其色彩语言最突出的特征是？', opts: ['极低的纯度与灰调', '高纯度色块平涂、色彩脱离物象描述', '只用黑白灰', '严格遵循固有色'], a: [1], ex: '野兽派让色彩独立承担结构与情绪，而非描摹物体本来的颜色。' }
+    ]},
+    { level: 7, name: '综合设计挑战', en: 'INTEGRATED CHALLENGE', qs: [
+      { type: 'single', q: 'WCAG 中，普通正文文字与背景的建议最低对比度是？', opts: ['1.5:1', '3:1', '4.5:1', '10:1'], a: [2], ex: 'WCAG AA 要求普通文本 ≥ 4.5:1，大号文本 ≥ 3:1。可用本页工具实测。' },
+      { type: 'single', q: '「釉青、湖缥、冷瓷、墨青、银贝」这一组色属于哪个主题？', opts: ['敦煌土红系', '青瓷釉色系', '宫廷朱红系', '水墨黑白系'], a: [1], ex: '取自青瓷釉面与开片的冷青灰色域，对应宋代器物审美。' },
+      { type: 'judge', q: '数字色值可以作为中国传统色的视觉参考，但不等于历史颜料的唯一标准色值。', opts: ['正确', '错误'], a: [0], ex: '正确。历史颜料受矿源、工艺、老化影响，屏幕 HEX 只是便于现代设计的近似参考。' },
+      { type: 'multiple', q: '为品牌定义色彩规范时，通常需要包含哪些内容？（多选）', opts: ['主色/辅助色/点缀色的色值', '不同媒介的色值参考（RGB / CMYK）', '使用面积与比例建议', '完全禁止任何中性色'], a: [0, 1, 2], ex: '中性色是品牌系统的重要组成部分，负责背景、文字与缓冲，不应被禁止。' }
+    ]}
+  ];
+
+  /* ---------------- 14 色彩对比实验预设 ---------------- */
+  const CONTRAST_TYPES = [
+    { key: 'value', cn: '明度对比', en: 'VALUE', desc: '明度差决定图形能否被读出。保持色相与纯度不变，只改变明度，观察轮廓的清晰度如何变化。' },
+    { key: 'hue', cn: '色相对比', en: 'HUE', desc: '色相相差越大，对比越强。互补色并置时彼此显得更鲜艳，边界处可能产生振动感。' },
+    { key: 'chroma', cn: '纯度对比', en: 'CHROMA', desc: '高纯度色与低纯度色并置时，鲜艳的一方自然成为视觉中心。' },
+    { key: 'temp', cn: '冷暖对比', en: 'TEMPERATURE', desc: '暖色前进、冷色后退。冷暖并置能建立空间深度，是风景与海报常用手段。' },
+    { key: 'simultaneous', cn: '同时对比', en: 'SIMULTANEOUS', desc: '同一中性灰放在不同背景上，会带上背景色的补色倾向，这是视觉系统自适应造成的现象。' },
+    { key: 'area', cn: '面积对比', en: 'AREA', desc: '相同颜色改变面积，主导感完全不同。小面积高纯度色可以平衡大面积低纯度色。' }
+  ];
+  const CONTRAST_PRESETS = [
+    { cn: '经典黑白', fg: '#14140F', bg: '#F6F5F1', shape: 46 },
+    { cn: '互补橙蓝', fg: '#E8802B', bg: '#2B4A7A', shape: 46 },
+    { cn: '同时对比灰', fg: '#8C8B82', bg: '#4E9A6B', shape: 30 },
+    { cn: '低对比警示', fg: '#C9BFA8', bg: '#D8CFB8', shape: 46 },
+    { cn: '高纯度点缀', fg: '#D93A2B', bg: '#EFEEE9', shape: 14 },
+    { cn: '暗底亮字', fg: '#F4F2EA', bg: '#1C1C1A', shape: 46 }
+  ];
+
+  C.data = {
+    THEORY, PSY, CHARTS, COMPOSITION, PRACTICE, MASTERS, CASES, APPLICATIONS,
+    CN_GROUPS, CN_EXTRA, CN_CULTURE, TASKS, PALETTES, QUEST, CONTRAST_TYPES, CONTRAST_PRESETS
+  };
+})();
+
+</script>
+<script>
+const D=window.CL.data, M=window.CL_MEDIA||{}, $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mp=p=>'../'+p;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)};
+const copy=t=>{navigator.clipboard&&navigator.clipboard.writeText(t);toast('已复制 '+t)};
+const hsl=(h,s,l)=>`hsl(${h},${s}%,${l}%)`;
+function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
+function hexRgb(x){x=x.replace('#','');return[0,2,4].map(i=>parseInt(x.substr(i,2),16))}
+function lum(x){const[r,g,b]=hexRgb(x).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b}
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(2)};
+let cur={h:8,s:62,l:48};
+function setAccent(h,s,l,name){cur={h,s,l};const hex=hslHex(h,s,l);
+document.documentElement.style.setProperty('--acc',hex);
+$('#pickDot').style.background=hex;$('#pickHex').textContent=hex;
+if(name)$('#pickName').textContent=name;return hex}
+const swatches=(cols,ratios)=>`<div class="swatches">${cols.map((c,i)=>`<i style="background:${c};${ratios?`flex:${ratios[i]}`:''}" title="${c}" onclick="copy('${c}')"></i>`).join('')}</div>`;
+const gal=(cat,cap)=>`<div class="gal">${(M[cat]||[]).filter(x=>x.k==='image').map(x=>`<figure><img loading="lazy" src="${mp(x.p)}" alt=""><figcaption>${esc((x.s||'').split('/').slice(0,-1).join(' · ')||cap||cat)}</figcaption></figure>`).join('')}</div>`;
+const head=(n,cn,en,desc)=>`<div class="shead"><span class="no">${n}</span><h2>${cn}</h2><span class="en">${en}</span><p>${desc}</p></div>`;
+let H='';
+/* 02 理论 */
+H+=`<section id="theory">${head('02','色彩基础理论','COLOR THEORY','11 个知识点 + 27 张课程图解。先理解光、眼睛与颜料，再谈搭配。')}
+<div class="grid">${D.THEORY.map(t=>`<article class="card"><div class="en">${esc(t.en)}</div><h3>${esc(t.cn)}</h3><p>${esc(t.desc)}</p><ul>${(t.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul></article>`).join('')}</div>
+<div class="panel"><h3>动手：三属性滑块</h3><p>拖动色相、明度、纯度，看同一个颜色如何被三个维度定义。点击色块复制 HEX。</p>
+<div class="labgrid"><div>
+<label class="r">色相 H<input type="range" id="hH" min="0" max="360" value="8"><b id="hHv">8°</b></label>
+<label class="r">纯度 S<input type="range" id="hS" min="0" max="100" value="62"><b id="hSv">62%</b></label>
+<label class="r">明度 L<input type="range" id="hL" min="0" max="100" value="48"><b id="hLv">48%</b></label></div>
+<div class="bigsw" id="hSw">#C73E2C</div></div>
+<div id="hSteps" style="margin-top:16px"></div></div>
+<h3 class="serif" style="font-size:24px">课程图解 · 27 张</h3>${gal('theory')}</section>`;
+/* 03 心理 */
+H+=`<section id="psychology">${head('03','色彩心理与情感','COLOR PSYCHOLOGY','9 种颜色的情绪、联想、文化与应用。点任意色块，全站换色并展开详解。')}
+<div class="psy">${D.PSY.map((p,i)=>`<button data-psy="${i}" style="background:${p.hex}">${esc(p.name)}<small>${esc(p.en)} ${p.hex}</small></button>`).join('')}</div>
+<div id="psyDetail" style="margin-top:20px"></div>
+<h3 class="serif" style="font-size:24px">专业色系图谱与情绪摄影 · ${(M.psychology||[]).length} 张</h3>${gal('psychology')}</section>`;
+/* 04 构成 */
+H+=`<section id="composition">${head('04','色彩构成与搭配','COLOR COMPOSITION','12 个核心概念 + 配色规则生成器 + 名画分析卡 + 示例色板库。')}
+<div class="grid">${D.COMPOSITION.map(c=>`<article class="card"><div class="en">${esc(c.en)}</div><h3>${esc(c.cn)}</h3><p>${esc(c.desc)}</p><div class="tip">${esc(c.tip)}</div></article>`).join('')}</div>
+<div class="panel"><h3>配色规则生成器</h3><p>以当前强调色为种子，6 种规则实时生成。点色块复制，整组可存入作品。</p>
+<div class="chips" id="ruleChips"></div><div id="ruleOut" style="margin-top:18px"></div>
+<p><button class="btn" id="savePal">保存这组到我的作品</button></p></div>
+<h3 class="serif" style="font-size:24px">名画色彩分析卡</h3>
+<div class="grid">${D.CASES.map(c=>{const m=(M.analysis||[]).find(x=>x.p.includes(c.token));return`<article class="card">${m?`<img loading="lazy" src="${mp(m.p)}" style="width:100%;height:210px;object-fit:cover;border-radius:10px;cursor:zoom-in" class="zoom">`:''}<h3>《${esc(c.title)}》· ${esc(c.artist)}</h3>${swatches(c.colors)}<p>${esc(c.note)}</p></article>`}).join('')}</div>
+<h3 class="serif" style="font-size:24px">示例色板库</h3>
+<div class="grid">${D.PALETTES.map(p=>`<article class="card"><div class="en">${esc(p.en)}</div><h3>${esc(p.name)}</h3>${swatches(p.colors)}<p>${esc(p.note)}</p></article>`).join('')}</div>
+<h3 class="serif" style="font-size:24px">构成素材 · ${(M.composition||[]).length+(M.palette||[]).length} 张</h3>${gal('composition')}${gal('palette')}</section>`;
+/* 05 实践 */
+H+=`<section id="practice">${head('05','色彩表现与实践','COLOR PRACTICE','7 项练习 + 6 段教学视频 + 调色匹配挑战（色差评分）。')}
+<div class="grid">${D.PRACTICE.map(p=>`<article class="card"><div class="en">${esc(p.en)}</div><h3>${esc(p.cn)}</h3><p>${esc(p.desc)}</p></article>`).join('')}</div>
+<div class="panel"><h3>取色挑战：调出目标色</h3><p>用 RGB 三滑块逼近目标色，色差越小分越高。满分 100。</p>
+<div class="labgrid"><div><div class="bigsw" id="tgt">目标色</div>
+<label class="r">R<input type="range" id="gR" min="0" max="255" value="128"><b id="gRv">128</b></label>
+<label class="r">G<input type="range" id="gG" min="0" max="255" value="128"><b id="gGv">128</b></label>
+<label class="r">B<input type="range" id="gB" min="0" max="255" value="128"><b id="gBv">128</b></label>
+<p><button class="btn" id="gNew">换一个目标</button> <b id="gScore" style="font-size:22px"></b></p></div>
+<div class="bigsw" id="gMine" style="height:100%;min-height:200px">你的颜色</div></div></div>
+<h3 class="serif" style="font-size:24px">教学视频 · 6 段</h3>
+<div class="vidgrid">${(M.video||[]).filter(x=>x.k==='video').map((v,i)=>`<div><video controls preload="none" playsinline poster="${mp(v.p).replace(/\.mp4$/,'.jpg')}" src="${mp(v.p)}"></video><p style="color:var(--mut);font-size:13px">教学视频 ${i+1} · ${esc((v.s||'').split('/')[0])}</p></div>`).join('')}</div></section>`;
+/* 06 大师 */
+H+=`<section id="masters">${head('06','大师作品赏析','MASTER GALLERY','5 位艺术家 × 10 幅代表作：原图、色板占比、冷暖、明度纯度与构成解析。点图放大，点色块复制。')}
+${D.MASTERS.map(m=>`<div class="master"><div><div class="kicker">${esc(m.en)} · ${esc(m.years)} · ${esc(m.school)}</div>
+<h3 class="serif" style="font-size:36px;margin:8px 0">${esc(m.name)}</h3><p>${esc(m.intro)}</p><div class="tip">${esc(m.colorNote)}</div></div>
+<div>${m.works.map(w=>{const im=(M.masters||[]).find(x=>x.p.includes(w.token));return`<div style="margin-bottom:22px">${im?`<img loading="lazy" class="zoom" src="${mp(im.p)}" alt="${esc(w.title)}">`:''}
+<h4 class="serif" style="margin:10px 0 4px">《${esc(w.title)}》<span style="color:var(--mut);font-size:12px;letter-spacing:.2em"> ${esc(w.en)}</span></h4>
+<div class="ratio">${w.palette.map((c,i)=>`<i style="background:${c};width:${w.ratios[i]}%" title="${c} ${w.ratios[i]}%" onclick="copy('${c}')"></i>`).join('')}</div>
+<p style="font-size:14px;color:#454138"><b>${esc(w.warm)}</b> · ${esc(w.light)} · ${esc(w.sat)}<br>${esc(w.expr)}<br>${esc(w.desc)}</p></div>`}).join('')}</div></div>`).join('')}</section>`;
+/* 07 应用 */
+H+=`<section id="application">${head('07','色彩设计应用','DESIGN APPLICATION','7 类商业应用 + 29 张真实案例素材 + 跨媒介原则。')}
+<div class="grid">${D.APPLICATIONS.map(a=>`<article class="card"><div class="en">${esc(a.en)}</div><h3>${esc(a.cn)}</h3><p>${esc(a.desc)}</p><div class="tip">${esc(a.tip)}</div></article>`).join('')}</div>
+<h3 class="serif" style="font-size:24px">案例素材 · ${(M.application||[]).length} 张</h3>${gal('application')}</section>`;
+/* 08 实验室 */
+H+=`<section id="lab">${head('08','交互色彩实验室','COLOR LAB','3D 色彩立方、光影混色、颜料混色、渐变工坊、图片取色——全部可玩。想玩更大的 3D，去第 16 章游乐场。')}
+<div class="labgrid">
+<div class="tool"><h3>3D 色彩立方</h3><p>拖拽旋转，六个面是六种关系色。点击任意面设为全站强调色。</p>
+<div class="cube-wrap"><div class="cube" id="cube"></div></div>
+<p style="text-align:center"><button class="btn ghost" id="cubeSpin">自动旋转</button></p></div>
+<div class="tool"><h3>光影混色 · 加色实验</h3><p>三盏 RGB 射灯在暗房里叠加：光越叠越亮，三色全开接近白光。拖滑块试试。</p>
+<div class="spot" id="spot"><i id="sR" style="background:#ff2a1a;left:6%;top:12%"></i><i id="sG" style="background:#19e64d;left:34%;top:34%"></i><i id="sB" style="background:#2456ff;left:56%;top:8%"></i></div>
+<label class="r">红光<input type="range" id="lR" min="0" max="100" value="85"><b id="lRv">85</b></label>
+<label class="r">绿光<input type="range" id="lG" min="0" max="100" value="70"><b id="lGv">70</b></label>
+<label class="r">蓝光<input type="range" id="lB" min="0" max="100" value="80"><b id="lBv">80</b></label>
+<p id="spotOut" style="font-family:Georgia,serif"></p></div>
+<div class="tool"><h3>颜料混色 · 减色实验</h3><p>选两种颜料拖比例：颜料越混越暗、越浊，和光正好相反。</p>
+<div style="display:flex;gap:10px;align-items:center"><input type="color" id="pA" value="#f2c230" style="width:64px;height:48px;border:0;background:none">
+<input type="range" id="pMix" min="0" max="100" value="50" style="flex:1">
+<input type="color" id="pB" value="#2456a6" style="width:64px;height:48px;border:0;background:none"></div>
+<div class="bigsw" id="pOut" style="margin-top:14px"></div>
+<p style="color:var(--mut);font-size:13px">数字模拟（反射率近似），不等于真实颜料物理混合。</p></div>
+<div class="tool"><h3>渐变工坊</h3><p>选两端颜色与角度，实时生成并复制 CSS。</p>
+<div style="display:flex;gap:10px"><input type="color" id="grA" value="#c73e2c" style="width:64px;height:48px;border:0;background:none">
+<input type="color" id="grB" value="#2b4a7a" style="width:64px;height:48px;border:0;background:none">
+<label class="r" style="flex:1">角度<input type="range" id="grAng" min="0" max="360" value="120"><b id="grAngv">120°</b></label></div>
+<div id="grOut" style="height:130px;border-radius:12px;margin-top:12px;cursor:pointer" title="点击复制 CSS"></div>
+<p id="grCss" style="font-family:monospace;font-size:12.5px;color:var(--mut);word-break:break-all"></p></div>
+<div class="tool"><h3>图片智能取色</h3><p>上传任意图片，本地提取 6 个主色（不上传服务器）。</p>
+<input type="file" id="upImg" accept="image/*"><div id="upOut" style="margin-top:14px"></div></div>
+<div class="tool"><h3>RGB / HEX 调色器</h3><p>三通道滑块与 HEX 双向联动，附对比度实测。</p>
+<label class="r">R<input type="range" id="mR" min="0" max="255" value="199"><b id="mRv">199</b></label>
+<label class="r">G<input type="range" id="mG" min="0" max="255" value="62"><b id="mGv">62</b></label>
+<label class="r">B<input type="range" id="mB" min="0" max="255" value="44"><b id="mBv">44</b></label>
+<div class="bigsw" id="mSw"></div><p id="mInfo" style="font-size:14px;color:var(--mut)"></p></div>
+</div></section>`;
+/* 09 中国传统色 */
+const rgbHex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+H+=`<section id="chinese">${head('09','中国传统色彩','CHINESE COLOR','3 组课程色卡 + 12 种经典传统色 + 6 个文化专题。点色块复制，数字色值仅为视觉参考。')}
+${D.CN_GROUPS.map(g=>{const m=(M.chinese||[]).find(x=>x.p.includes(g.token));return`<div class="master"><div><h3 class="serif" style="font-size:32px;margin:6px 0">${esc(g.name)} <span style="font-size:12px;letter-spacing:.25em;color:var(--mut)">${esc(g.en)}</span></h3>
+<p class="serif" style="font-size:19px">「${esc(g.poem)}」</p><p>${esc(g.theme)}</p>
+<div class="cn">${g.colors.map(c=>`<button style="background:${rgbHex(c.rgb)}" onclick="copy('${rgbHex(c.rgb)}')">${esc(c.n)}<small>${rgbHex(c.rgb)}</small></button>`).join('')}</div></div>
+<div>${m?`<img loading="lazy" class="zoom" src="${mp(m.p)}" style="width:100%;height:100%;min-height:300px;object-fit:cover;border-radius:16px">`:''}</div></div>`}).join('')}
+<h3 class="serif" style="font-size:24px">经典传统色 · 12 种</h3>
+<div class="grid">${D.CN_EXTRA.map(c=>`<article class="card"><div class="bigsw" style="background:${c.hex};height:76px" onclick="copy('${c.hex}')">${c.hex}</div>
+<h3>${esc(c.n)}</h3><p>${esc(c.culture)}</p><p style="color:var(--mut);font-size:13px">出处：${esc(c.source)}<br>应用：${esc(c.app)}</p></article>`).join('')}</div>
+<h3 class="serif" style="font-size:24px">文化专题 · 6 则</h3>
+<div class="grid">${D.CN_CULTURE.map(c=>`<article class="card"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></article>`).join('')}</div></section>`;
+/* 10 闯关 */
+H+=`<section id="quest">${head('10','色彩知识闯关','COLOR QUEST','7 个等级 · 28 题：单选、多选、判断。选完点交卷，即时判分带解析。')}
+<div class="chips" id="qLevels"></div><div id="qBody"></div>
+<p style="margin-top:22px"><button class="btn" id="qSubmit">交卷判分</button> <b id="qScore" style="font-size:20px"></b></p></section>`;
+/* 11 实战 */
+H+=`<section id="task">${head('11','商业设计实战','REAL DESIGN TASK','5 个商业命题：读简报，用当前配色生成方案，写设计说明并保存。')}
+<div class="grid">${D.TASKS.map((t,i)=>`<article class="card"><div class="en">${esc(t.en)}</div><h3>${esc(t.name)}</h3>
+<p>${esc(t.background)}</p><p><b>目标</b> ${esc(t.goal)}</p><p><b>受众</b> ${esc(t.audience)}</p>
+<p><b>限制</b> ${esc(t.limits)}</p><div class="tip">${esc(t.colorReq)}</div>
+<p><button class="btn ghost" data-task="${i}">用当前配色接这个命题</button></p></article>`).join('')}</div>
+<div id="taskWork" style="margin-top:22px"></div></section>`;
+/* 12 作品 */
+H+=`<section id="works">${head('12','个人配色作品','MY WORKS','保存的配色与实战方案存在本机浏览器，可导出、可删除。')}
+<div id="worksBody"></div></section>`;
+/* 13 拖拽 */
+H+=`<section id="dragmix">${head('13','拖拽色彩工作台','DRAG & MIX','点下方色票添加色块，在画布上拖拽排版；选中后可缩放、改透明度、删除。')}
+<div class="chips" id="boardChips"></div>
+<div class="board" id="board" style="margin-top:16px"></div>
+<p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button class="btn ghost" id="bBig">放大</button><button class="btn ghost" id="bSmall">缩小</button>
+<label>透明度 <input type="range" id="bOp" min="20" max="100" value="100" style="width:130px"></label>
+<button class="btn ghost" id="bDel">删除选中</button><button class="btn ghost" id="bClear">清空</button>
+<button class="btn" id="bSave">保存画布配色</button></p></section>`;
+/* 14 对比 */
+H+=`<section id="contrast">${head('14','色彩对比实验','COLOR CONTRAST','6 类对比 + 6 组预设 + WCAG 对比度实测。拖面积滑块看比例如何改变感受。')}
+<div class="grid">${D.CONTRAST_TYPES.map(c=>`<article class="card"><div class="en">${esc(c.en)}</div><h3>${esc(c.cn)}</h3><p>${esc(c.desc)}</p></article>`).join('')}</div>
+<div class="panel"><h3>对比实测台</h3><p>前景 / 背景自由取色，或点预设一键载入。</p>
+<div class="chips" id="ctPresets" style="margin-bottom:18px"></div>
+<div class="labgrid"><div id="ctStage" style="height:280px;border-radius:14px;display:grid;place-items:center;transition:background .3s">
+<div id="ctShape" style="border-radius:50%;display:grid;place-items:center;font-family:Georgia,serif;transition:all .3s">Aa 色</div></div>
+<div><label class="r">前景<input type="color" id="ctFg" value="#E8802B" style="height:42px;border:0;background:none;width:100%"><b id="ctFgV"></b></label>
+<label class="r">背景<input type="color" id="ctBg" value="#2B4A7A" style="height:42px;border:0;background:none;width:100%"><b id="ctBgV"></b></label>
+<label class="r">面积<input type="range" id="ctSize" min="10" max="80" value="46"><b id="ctSizeV">46%</b></label>
+<p id="ctOut" style="font-size:17px"></p>
+<p><button class="btn" id="ctSwap">交换前景 / 背景</button></p></div></div></div></section>`;
+/* 15 报告 */
+H+=`<section id="report">${head('15','色彩分析报告','COLOR REPORT','把当前强调色与配色生成一份可下载的分析报告（HTML / TXT / CSS 变量）。')}
+<div class="tool"><h3>报告生成器</h3><p>报告包含主色、配色规则、对比度、应用场景与设计说明。</p>
+<textarea id="repNote" rows="3" placeholder="写一句你的设计说明，例如：以朱红为视觉焦点，靛蓝压住画面，米白留白呼吸。"></textarea>
+<p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="repHtml">下载 HTML 报告</button>
+<button class="btn ghost" id="repTxt">下载 HEX 清单</button><button class="btn ghost" id="repCss">下载 CSS 变量</button>
+</p>
+<div id="repPrev"></div></div></section>`;
+/* 16 3D游乐场 */
+H+=`<section id="play3d">${head('16','3D 色彩游乐场','3D COLOR PLAYGROUND','六个新模块：色彩房间、明度地形、色温实验室、色盲模拟、孟塞尔色树、配色过山车。多数可拖拽旋转；换色、取色、复制、存入作品都在各模块里。')}
+<div class="labgrid">
+<div class="tool wide"><h3>① 3D 色彩房间</h3><p>拖拽旋转小房间。先点选部位，再换颜色；试试冷墙 + 暖沙发，感受冷暖对比与面积比例。</p>
+<canvas class="play" id="cvRoom" width="760" height="500" aria-label="3D色彩房间，可拖拽旋转"></canvas>
+<div class="chips" id="roomParts" style="margin-top:12px"></div>
+<div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap">
+<input type="color" id="roomColor" value="#C73E2C" style="width:64px;height:44px;border:0;background:none">
+<span id="roomPartName" style="font-size:14px"></span><span style="flex:1"></span>
+<button class="btn ghost" id="roomCopy">复制配色</button><button class="btn" id="roomSave">存入我的作品</button></div>
+<div class="chips" id="roomPresets" style="margin-top:12px"></div>
+<div id="roomOut" style="margin-top:10px"></div></div>
+<div class="tool wide"><h3>② 色彩地形图 · 明度成山</h3><p>把图片的明度变成海拔：越亮越高。拖拽绕山飞行，看画面明暗结构；也可上传自己的图。</p>
+<canvas class="play" id="cvTerrain" width="760" height="500" aria-label="色彩地形图，可拖拽旋转"></canvas>
+<div class="chips" id="terrSrc" style="margin-top:12px"></div>
+<div class="chips" id="terrMode" style="margin-top:8px"></div>
+<label class="r">起伏<input type="range" id="terrAmp" min="0" max="200" value="100"><b id="terrAmpV">1.0×</b></label>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" id="terrUp" accept="image/*" style="flex:1;min-width:180px">
+<span id="terrInfo" style="font-size:13.5px;color:var(--mut)"></span></div></div>
+<div class="tool"><h3>③ 光源色温实验室</h3><p>同一组静物，换光源就换颜色。拖色温滑块，从钨丝灯走到阴天蓝调。</p>
+<canvas class="play" id="cvLight" width="760" height="520" aria-label="光源色温实验室"></canvas>
+<div class="chips" id="lightPresets" style="margin-top:12px"></div>
+<label class="r">色温<input type="range" id="kelvin" min="2000" max="10000" step="100" value="6500"><b id="kelvinV">6500K</b></label>
+<label class="r">光向<input type="range" id="lightAng" min="-70" max="70" value="-35"><b id="lightAngV">-35°</b></label>
+<div id="lightOut" style="margin-top:8px"></div></div>
+<div class="tool"><h3>④ 色盲模拟 3D 场景</h3><p>同一场景切换四种视觉。红绿在色盲眼中会塌成一片——配色不能只靠色相区分。</p>
+<canvas class="play" id="cvBlind" width="760" height="520" aria-label="色盲模拟场景，可拖拽旋转"></canvas>
+<div class="chips" id="blindModes" style="margin-top:12px"></div>
+<div id="blindOut" style="margin-top:10px"></div></div>
+<div class="tool"><h3>⑤ 孟塞尔色树漫游</h3><p>色相绕轴、明度向上、纯度向外。拖拽旋转，点任意色点取色；拉切片只看一层明度。</p>
+<canvas class="play dark" id="cvMunsell" width="760" height="520" aria-label="孟塞尔色树，可拖拽旋转点击取色"></canvas>
+<label class="r">明度层<input type="range" id="munSlice" min="0" max="9" value="0"><b id="munSliceV">全部</b></label>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="munFly">飞入色树</button>
+<button class="btn ghost" id="munSpin">暂停旋转</button><span id="munOut" style="align-self:center;font-size:14px"></span></div></div>
+<div class="tool"><h3>⑥ 配色过山车</h3><p>12 颗色球按色相排队过山车。看中哪颗，点它或按刹车取色，自动生成整组配色。</p>
+<canvas class="play dark" id="cvCoaster" width="760" height="520" aria-label="配色过山车，可拖拽旋转点击色球取色"></canvas>
+<label class="r">车速<input type="range" id="coaSpeed" min="0" max="100" value="42"><b id="coaSpeedV">42</b></label>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="coaBrake">刹车取色</button>
+<button class="btn ghost" id="coaGo">继续发车</button><button class="btn ghost" id="coaSave">存入我的作品</button></div>
+<div id="coaOut" style="margin-top:10px"></div></div>
+</div></section>`;
+
+$('#app').innerHTML=H;
+const _hue=i=>Math.round(i*360/window.CL.NAV.length);
+$('#nav').innerHTML=window.CL.NAV.map((n,i)=>`<a href="#${n.id}" style="--h:${_hue(i)}"><b>${n.num}</b><span>${n.cn}</span><i class="dot"></i></a>`).join('');
+$('#railList').insertAdjacentHTML('beforeend',window.CL.NAV.map((n,i)=>`<a class="railA" href="#${n.id}" style="--h:${_hue(i)}" aria-label="${n.num} ${n.cn}"><i></i><span>${n.num} ${n.cn}</span></a>`).join(''));
+const _nb=$('#navBtn'),_nv=$('#nav');
+_nb.onclick=()=>{const o=_nv.hidden;_nv.hidden=!o;_nb.setAttribute('aria-expanded',o);_nb.textContent=o?'收起目录 ▴':'目录 ▾'};
+_nv.addEventListener('click',e=>{if(e.target.closest('a')){_nv.hidden=true;_nb.setAttribute('aria-expanded','false');_nb.textContent='目录 ▾'}});
+/* ---------- 3D 色彩立体（自研 Canvas，离线） ---------- */
+(function(){const cv=$('#solid'),ctx=cv.getContext('2d');let rx=-.5,ry=.6,zoom=1,spin=true,drag=null,moved=0;
+const pts=[];for(let hi=0;hi<36;hi++)for(let li=0;li<9;li++)for(let si=1;si<=3;si++){
+const h=hi*10,l=12+li*9.5,s=si/3,ang=h*Math.PI/180;
+pts.push({x:Math.cos(ang)*s,y:(l-50)/50,z:Math.sin(ang)*s,h,s:s*100,l})}
+function draw(){const W=cv.width,Hh=cv.height;ctx.clearRect(0,0,W,Hh);
+const cx=W/2,cy=Hh/2,R=W*.36*zoom,proj=[];
+for(const p of pts){let{x,y,z}=p;
+let y1=y*Math.cos(rx)-z*Math.sin(rx),z1=y*Math.sin(rx)+z*Math.cos(rx);
+let x2=x*Math.cos(ry)+z1*Math.sin(ry),z2=-x*Math.sin(ry)+z1*Math.cos(ry);
+const sc=1/(1.6-z2*.45);proj.push({sx:cx+x2*R*sc,sy:cy-y1*R*sc,z:z2,sc,p})}
+proj.sort((a,b)=>a.z-b.z);cv._proj=proj;
+for(const q of proj){ctx.beginPath();ctx.arc(q.sx,q.sy,Math.max(2.2,9*q.sc*zoom),0,7);
+ctx.fillStyle=hsl(q.p.h,q.p.s,q.p.l);ctx.globalAlpha=.55+q.z*.35;ctx.fill()}
+ctx.globalAlpha=1;
+ctx.strokeStyle='#19171333';ctx.beginPath();ctx.moveTo(cx,cy-R*1.25);ctx.lineTo(cx,cy+R*1.25);ctx.stroke();
+ctx.fillStyle='#6f6a5e';ctx.font='20px Georgia';ctx.textAlign='center';
+ctx.fillText('WHITE',cx,cy-R*1.32);ctx.fillText('BLACK',cx,cy+R*1.42)}
+function loop(){if(spin&&!drag)ry+=.006;draw();requestAnimationFrame(loop)}loop();
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.008;rx=Math.max(-1.4,Math.min(1.4,rx+dy*.008));drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',e=>{drag=null;if(moved>6)return;
+const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height;
+let best=null,bd=1e9;for(const q of cv._proj||[]){const d=(q.sx-mx)**2+(q.sy-my)**2;if(d<bd){bd=d;best=q}}
+if(best&&bd<3600){const hex=setAccent(Math.round(best.p.h),Math.round(best.p.s),Math.round(best.p.l));
+$('#pickName').textContent='H'+Math.round(best.p.h)+'° S'+Math.round(best.p.s)+'% L'+Math.round(best.p.l)+'%';
+syncTools();toast('全站强调色 → '+hex)}});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.7,zoom*(e.deltaY<0?1.08:.93)))},{passive:false});
+$('#spinBtn').onclick=e=>{spin=!spin;e.target.textContent=spin?'暂停旋转':'继续旋转'}})();
+/* ---------- 三属性 / 配色规则 ---------- */
+const RULES={'单色':[0,0,0,0,0],'邻近':[-40,-20,0,20,40],'互补':[0,0,180,180,0],'分裂互补':[0,150,180,210,0],'三角':[0,120,240,120,0],'四角':[0,90,180,270,0]};
+let rule='互补';
+function palette(){return RULES[rule].map((off,i)=>hslHex((cur.h+off+360)%360,
+Math.max(18,Math.min(92,cur.s+(i-2)*9)),[72,54,cur.l,34,20][i]))}
+function renderRule(){$('#ruleChips').innerHTML=Object.keys(RULES).map(r=>`<button class="chip ${r===rule?'on':''}" data-rule="${r}">${r}</button>`).join('');
+const cols=palette();$('#ruleOut').innerHTML=swatches(cols)+`<p style="font-family:Georgia,serif">${cols.join(' · ')}</p>`;
+document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{rule=b.dataset.rule;renderRule()})}
+function syncTools(){$('#hH').value=cur.h;$('#hS').value=cur.s;$('#hL').value=cur.l;updH();renderRule();renderReport()}
+function updH(){const h=+$('#hH').value,s=+$('#hS').value,l=+$('#hL').value;
+$('#hHv').textContent=h+'°';$('#hSv').textContent=s+'%';$('#hLv').textContent=l+'%';
+const hex=hslHex(h,s,l),sw=$('#hSw');sw.style.background=hex;sw.textContent=hex;sw.onclick=()=>copy(hex);
+$('#hSteps').innerHTML='<div class="swatches" style="height:36px">'+[8,20,32,44,56,68,80,92].map(v=>`<i style="background:${hslHex(h,s,v)}" title="${hslHex(h,s,v)}" onclick="copy('${hslHex(h,s,v)}')"></i>`).join('')+'</div><p style="color:#b7b0a0;font-size:13px;margin:0">明度阶梯：同一色相从暗到亮</p>'}
+['hH','hS','hL'].forEach(id=>$('#'+id).addEventListener('input',()=>{updH();
+setAccent(+$('#hH').value,+$('#hS').value,+$('#hL').value);renderRule()}));
+/* ---------- 心理 ---------- */
+function psyShow(i){const p=D.PSY[i];setAccent(...(()=>{const[r,g,b]=hexRgb(p.hex).map(v=>v/255);
+const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0;const d=mx-mn;
+if(d){h=mx===r?60*((g-b)/d%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4)}if(h<0)h+=360;
+const l=(mx+mn)/2,s=d?d/(1-Math.abs(2*l-1)):0;return[Math.round(h),Math.round(s*100),Math.round(l*100)]})(),p.name+'色');
+$('#psyDetail').innerHTML=`<article class="card" style="border-top:8px solid ${p.hex}"><div class="en">${esc(p.en)} · ${p.hex}</div>
+<h3>${esc(p.name)} · ${p.words.join(' / ')}</h3><p><b>联想</b> ${esc(p.assoc)}</p><p><b>文化</b> ${esc(p.culture)}</p>
+<p><b>应用</b> ${esc(p.app)}</p>${swatches(p.pairs)}<p style="color:var(--mut);font-size:13px">推荐配色，点击复制</p></article>`;
+syncTools()}
+document.querySelectorAll('[data-psy]').forEach(b=>b.onclick=()=>psyShow(+b.dataset.psy));
+/* ---------- 取色挑战 ---------- */
+let tgt=[0,0,0];
+function newTgt(){tgt=[0,0,0].map(()=>40+Math.floor(Math.random()*190));
+const hex='#'+tgt.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+$('#tgt').style.background=hex;$('#tgt').textContent='目标 '+hex;updGuess()}
+function updGuess(){const m=[$('#gR').value,$('#gG').value,$('#gB').value].map(Number);
+['R','G','B'].forEach((k,i)=>$('#g'+k+'v').textContent=m[i]);
+const hex='#'+m.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+$('#gMine').style.background=hex;$('#gMine').textContent='你的 '+hex;
+const dist=Math.sqrt(m.reduce((a,v,i)=>a+(v-tgt[i])**2,0));
+const score=Math.max(0,Math.round(100-dist/4.4));
+$('#gScore').textContent='得分 '+score+(score>=95?' · 神调色！':score>=85?' · 很接近了':score>=65?' · 继续微调':' · 差得有点远')}
+['gR','gG','gB'].forEach(id=>$('#'+id).addEventListener('input',updGuess));
+$('#gNew').onclick=newTgt;
+/* ---------- 3D 立方 ---------- */
+(function(){const cube=$('#cube');let rx=-18,ry=32,spinC=false,drag=null;
+function faces(){const cols=[0,60,120,180,240,300].map(off=>hslHex((cur.h+off)%360,65,52));
+const tr=['rotateY(0deg) translateZ(75px)','rotateY(90deg) translateZ(75px)','rotateY(180deg) translateZ(75px)',
+'rotateY(-90deg) translateZ(75px)','rotateX(90deg) translateZ(75px)','rotateX(-90deg) translateZ(75px)'];
+const names=['主色','邻近','三角','互补','三角','邻近'];
+cube.innerHTML=cols.map((c,i)=>`<div class="face" data-c="${c}" style="background:${c};transform:${tr[i]}">${names[i]}<br><small>${c}</small></div>`).join('');
+cube.querySelectorAll('.face').forEach(f=>f.onclick=()=>{if(Math.abs(rx)>720)return;copy(f.dataset.c)})}
+faces();window._cubeFaces=faces;
+function draw(){cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;if(spinC&&!drag)ry+=.7;requestAnimationFrame(draw)}draw();
+cube.parentElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag.x)*.5;rx-=(e.clientY-drag.y)*.5;drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointerup',()=>drag=null);
+$('#cubeSpin').onclick=e=>{spinC=!spinC;e.target.textContent=spinC?'停止旋转':'自动旋转'}})();
+/* ---------- 光影 / 颜料 / 渐变 / 调色器 ---------- */
+function updSpot(){const v=['lR','lG','lB'].map(id=>+$('#'+id).value);
+['R','G','B'].forEach((k,i)=>{$('#l'+k+'v').textContent=v[i];$('#s'+k).style.opacity=v[i]/100});
+const hex='#'+v.map(x=>Math.round(x*2.55).toString(16).padStart(2,'0')).join('').toUpperCase();
+$('#spotOut').textContent='叠加光色 '+hex+'（加色：越叠越亮）'}
+['lR','lG','lB'].forEach(id=>$('#'+id).addEventListener('input',updSpot));
+function updPig(){const a=hexRgb($('#pA').value),b=hexRgb($('#pB').value),t=$('#pMix').value/100;
+const mix=a.map((v,i)=>{const ra=v/255,rb=b[i]/255,ka=(1-ra)**2/(2*ra+.001),kb=(1-rb)**2/(2*rb+.001);
+const k=ka*(1-t)+kb*t;return Math.round(255*(1+k-Math.sqrt(k*k+2*k)))});
+const hex='#'+mix.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+$('#pOut').style.background=hex;$('#pOut').textContent='混合 '+hex;$('#pOut').onclick=()=>copy(hex)}
+['pA','pB','pMix'].forEach(id=>$('#'+id).addEventListener('input',updPig));
+function updGr(){const css=`linear-gradient(${$('#grAng').value}deg, ${$('#grA').value}, ${$('#grB').value})`;
+$('#grAngv').textContent=$('#grAng').value+'°';$('#grOut').style.background=css;
+$('#grCss').textContent='background: '+css+';';$('#grOut').onclick=()=>copy('background: '+css+';')}
+['grA','grB','grAng'].forEach(id=>$('#'+id).addEventListener('input',updGr));
+function updMix(){const m=[$('#mR').value,$('#mG').value,$('#mB').value].map(Number);
+['R','G','B'].forEach((k,i)=>$('#m'+k+'v').textContent=m[i]);
+const hex='#'+m.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+$('#mSw').style.background=hex;$('#mSw').textContent=hex;$('#mSw').onclick=()=>copy(hex);
+$('#mInfo').textContent=`RGB(${m.join(', ')}) · 对白对比度 ${contrast(hex,'#FFFFFF')} · 对黑对比度 ${contrast(hex,'#000000')}`}
+['mR','mG','mB'].forEach(id=>$('#'+id).addEventListener('input',updMix));
+$('#upImg').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),S=90;
+c.width=S;c.height=Math.max(1,Math.round(S*img.height/img.width));
+const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+const data=x.getImageData(0,0,c.width,c.height).data,buckets={};
+for(let i=0;i<data.length;i+=16){const r=data[i]>>5,g=data[i+1]>>5,b=data[i+2]>>5,k=r+','+g+','+b;
+buckets[k]=(buckets[k]||0)+1}
+const top=Object.entries(buckets).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k])=>{
+const[r,g,b]=k.split(',').map(v=>v*32+16);
+return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()});
+$('#upOut').innerHTML=`<img src="${img.src}" style="width:100%;border-radius:12px;max-height:220px;object-fit:cover">${swatches(top)}<p style="font-family:Georgia,serif">${top.join(' · ')}</p>`};
+img.src=URL.createObjectURL(f)});
+/* ---------- 闯关 28 题 ---------- */
+let qLevel=0,qSel={};
+function renderQuest(){$('#qLevels').innerHTML=D.QUEST.map((l,i)=>
+`<button class="chip ${i===qLevel?'on':''}" data-lv="${i}">Lv.${l.level} ${esc(l.name)}</button>`).join('');
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{qLevel=+b.dataset.lv;qSel={};$('#qScore').textContent='';renderQuest()});
+const lv=D.QUEST[qLevel];
+$('#qBody').innerHTML=`<p style="color:var(--mut)">${esc(lv.en)} · 共 ${lv.qs.length} 题（全站 28 题）</p>`+
+lv.qs.map((q,qi)=>`<div class="q"><h4>${qi+1}. ${esc(q.q)} <span style="color:var(--acc);font-size:12px">${q.type==='multiple'?'多选':q.type==='judge'?'判断':'单选'}</span></h4>
+${q.opts.map((o,oi)=>`<button class="opt" data-q="${qi}" data-o="${oi}">${'ABCD'[oi]}. ${esc(o)}</button>`).join('')}
+<div class="ex" id="ex${qi}">${esc(q.ex)}</div></div>`).join('');
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q,oi=+b.dataset.o,q=lv.qs[qi];
+qSel[qi]=qSel[qi]||new Set();
+if(q.type==='multiple'){qSel[qi].has(oi)?qSel[qi].delete(oi):qSel[qi].add(oi)}
+else qSel[qi]=new Set([oi]);
+document.querySelectorAll(`[data-q="${qi}"]`).forEach(x=>x.classList.toggle('sel',qSel[qi].has(+x.dataset.o)))})}
+$('#qSubmit').onclick=()=>{const lv=D.QUEST[qLevel];let right=0;
+lv.qs.forEach((q,qi)=>{const sel=[...(qSel[qi]||[])].sort().join(','),ans=[...q.a].sort().join(',');
+if(sel===ans)right++;
+document.querySelectorAll(`[data-q="${qi}"]`).forEach(x=>{const oi=+x.dataset.o;
+x.classList.toggle('right',q.a.includes(oi));
+x.classList.toggle('wrong',(qSel[qi]||new Set()).has(oi)&&!q.a.includes(oi))});
+$('#ex'+qi).style.display='block'});
+$('#qScore').textContent=`本级 ${right} / ${lv.qs.length} 题正确`+(right===lv.qs.length?' · 满分过关！':'');
+toast('判分完成：'+right+'/'+lv.qs.length)};
+/* ---------- 作品 / 实战 ---------- */
+let _works=[];const store={get(){return _works},set(v){_works=v}};
+function saveWork(name,cols,note){const w=store.get();w.unshift({name,cols,note:note||'',t:new Date().toLocaleString()});
+store.set(w);renderWorks();toast('已存入我的作品（本页会话内，记得导出 HEX 留档）')}
+$('#savePal').onclick=()=>saveWork(rule+'配色 · '+palette()[2],palette(),'规则：'+rule);
+document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{const t=D.TASKS[+b.dataset.task],cols=palette();
+$('#taskWork').innerHTML=`<div class="tool"><h3>命题：${esc(t.name)}</h3><p>${esc(t.goal)} 限制：${esc(t.limits)}</p>
+${swatches(cols)}<textarea id="taskNote" rows="3" placeholder="写设计说明：主色为什么选它、辅助色如何分组、点缀色用在哪里…"></textarea>
+<p><button class="btn" id="taskSave">保存方案</button></p></div>`;
+$('#taskSave').onclick=()=>saveWork(t.name+'方案',cols,$('#taskNote').value);
+$('#taskWork').scrollIntoView({behavior:'smooth'})});
+function renderWorks(){const w=store.get();
+$('#worksBody').innerHTML=w.length?`<div class="grid">${w.map((x,i)=>`<article class="card"><h3>${esc(x.name)}</h3>
+${swatches(x.cols)}<p>${esc(x.note||'（无说明）')}</p><p style="color:var(--mut);font-size:12px">${esc(x.t)}</p>
+<p><button class="btn ghost" data-del="${i}">删除</button> <button class="btn ghost" data-exp="${i}">导出 HEX</button></p></article>`).join('')}</div>`
+:'<p style="color:var(--mut)">还没有作品。去配色生成器保存一组，或接一个商业命题。</p>';
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const w=store.get();w.splice(+b.dataset.del,1);store.set(w);renderWorks()});
+document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{const x=store.get()[+b.dataset.exp];
+download(x.name+'.txt',x.name+'\n'+x.cols.join('\n')+'\n'+x.note)})}
+function download(name,text,type){const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* ---------- 拖拽工作台 ---------- */
+let selBlock=null,zTop=1;
+(function(){const cols=[...D.PSY.map(p=>p.hex),...D.CN_EXTRA.map(c=>c.hex)];
+$('#boardChips').innerHTML=cols.map(c=>`<button class="chip" data-add="${c}" style="background:${c};color:#fff;border-color:transparent">${c}</button>`).join('');
+const board=$('#board');
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+const d=document.createElement('div');d.className='block';d.dataset.c=b.dataset.add;
+d.style.background=b.dataset.add;d.textContent=b.dataset.add;
+d.style.left=(30+Math.random()*220)+'px';d.style.top=(30+Math.random()*180)+'px';d.style.zIndex=++zTop;
+board.appendChild(d);select(d);
+d.addEventListener('pointerdown',e=>{select(d);const r=board.getBoundingClientRect();
+const ox=e.clientX-d.offsetLeft,oy=e.clientY-d.offsetTop;d.setPointerCapture(e.pointerId);
+const mv=ev=>{d.style.left=Math.max(0,Math.min(r.width-d.offsetWidth,ev.clientX-ox))+'px';
+d.style.top=Math.max(0,Math.min(r.height-d.offsetHeight,ev.clientY-oy))+'px'};
+const up=()=>{d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up)};
+d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)})});
+function select(d){document.querySelectorAll('.block').forEach(x=>x.classList.remove('sel'));
+selBlock=d;if(d){d.classList.add('sel');d.style.zIndex=++zTop;$('#bOp').value=parseFloat(d.style.opacity||1)*100}}
+$('#bBig').onclick=()=>{if(selBlock){selBlock.style.width=selBlock.offsetWidth*1.25+'px';selBlock.style.height=selBlock.offsetHeight*1.25+'px'}};
+$('#bSmall').onclick=()=>{if(selBlock){selBlock.style.width=selBlock.offsetWidth*.8+'px';selBlock.style.height=selBlock.offsetHeight*.8+'px'}};
+$('#bOp').addEventListener('input',e=>{if(selBlock)selBlock.style.opacity=e.target.value/100});
+$('#bDel').onclick=()=>{if(selBlock){selBlock.remove();selBlock=null}};
+$('#bClear').onclick=()=>{board.innerHTML='';selBlock=null};
+$('#bSave').onclick=()=>{const cols=[...board.querySelectorAll('.block')].map(d=>d.dataset.c);
+if(!cols.length)return toast('画布还是空的');saveWork('拖拽工作台配色',[...new Set(cols)],'共 '+cols.length+' 个色块')}})();
+/* ---------- 对比 ---------- */
+function updCt(){const fg=$('#ctFg').value.toUpperCase(),bg=$('#ctBg').value.toUpperCase(),sz=+$('#ctSize').value;
+$('#ctFgV').textContent=fg;$('#ctBgV').textContent=bg;$('#ctSizeV').textContent=sz+'%';
+$('#ctStage').style.background=bg;const sh=$('#ctShape');
+sh.style.background=fg;sh.style.width=sz*3.4+'px';sh.style.height=sz*3.4+'px';
+sh.style.color=contrast(fg,'#FFFFFF')>contrast(fg,'#000000')?'#fff':'#111';
+const cr=contrast(fg,bg);
+$('#ctOut').innerHTML=`对比度 <b>${cr} : 1</b> · ${cr>=7?'AAA 优秀':cr>=4.5?'AA 合格（正文可用）':cr>=3?'仅大字/图形可用':'太低，读不清'}`}
+$('#ctPresets').innerHTML=D.CONTRAST_PRESETS.map((p,i)=>`<button class="chip" data-ct="${i}">${esc(p.cn)}</button>`).join('');
+document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{const p=D.CONTRAST_PRESETS[+b.dataset.ct];
+$('#ctFg').value=p.fg;$('#ctBg').value=p.bg;$('#ctSize').value=p.shape;updCt()});
+['ctFg','ctBg','ctSize'].forEach(id=>$('#'+id).addEventListener('input',updCt));
+$('#ctSwap').onclick=()=>{const f=$('#ctFg').value;$('#ctFg').value=$('#ctBg').value;$('#ctBg').value=f;updCt()};
+/* ---------- 报告 ---------- */
+function renderReport(){const cols=palette(),main=cols[2];
+$('#repPrev').innerHTML=`<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+<h3 class="serif" style="font-size:26px">色彩分析报告</h3>${swatches(cols)}
+<p>主色 <b>${main}</b>（H${cur.h}° S${cur.s}% L${cur.l}%）· 规则 ${rule} · 对白对比度 ${contrast(main,'#FFFFFF')} · 对黑对比度 ${contrast(main,'#000000')}</p>
+<p style="color:var(--mut)">${esc($('#repNote').value||'（设计说明待填写）')}</p></div>`}
+$('#repNote').addEventListener('input',renderReport);
+$('#repHtml').onclick=()=>{const cols=palette();
+download('色彩分析报告.html',`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>色彩分析报告</title>
+<style>body{font-family:serif;max-width:760px;margin:60px auto;padding:0 24px;color:#191713}.sw{display:flex;height:90px}.sw i{flex:1}</style></head>
+<body><h1>色彩分析报告</h1><div class="sw">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+<p>主色 ${cols[2]} · 规则 ${rule}</p><p>${cols.join(' · ')}</p><p>${esc($('#repNote').value)}</p>
+<p>对白对比度 ${contrast(cols[2],'#FFFFFF')} · 对黑对比度 ${contrast(cols[2],'#000000')}</p></body></html>`,'text/html')};
+$('#repTxt').onclick=()=>download('色板.txt',palette().join('\n'));
+$('#repCss').onclick=()=>download('colors.css',':root{\n'+palette().map((c,i)=>`  --color-${i+1}: ${c};`).join('\n')+'\n}\n');
+/* ---------- 16 3D 游乐场：共享 3D 工具 ---------- */
+const rgbHex2=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function tint(hex,f,light){const c=hexRgb(hex);return rgbHex2(c.map((v,i)=>v*f*(light?light[i]/255:1)))}
+function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);return rgbHex2(A.map((v,i)=>v+(B[i]-v)*t))}
+function hueOf(hex){const[r,g,b]=hexRgb(hex).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+if(!d)return{h:0,s:0,l:mx*100};let h=mx===r?60*((g-b)/d%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4);
+if(h<0)h+=360;return{h,s:d/(1-Math.abs(mx+mn-1)||1)*100,l:(mx+mn)/2*100}}
+function projector(cv,rx,ry,scale,cyOff){const cx=cv.width/2,cy=cv.height/2+(cyOff||0);
+const cY=Math.cos(ry),sY=Math.sin(ry),cX=Math.cos(rx),sX=Math.sin(rx);
+return(x,y,z)=>{const x1=x*cY+z*sY,z1=-x*sY+z*cY,y2=y*cX-z1*sX,z2=y*sX+z1*cX;
+const s=scale*6/(6-z2);return{x:cx+x1*s,y:cy-y2*s,z:z2,s}}}
+const BOX_FACES=[{i:[0,1,2,3],f:.5},{i:[4,5,6,7],f:1.13},{i:[3,2,6,7],f:.96},
+{i:[1,0,4,5],f:.68},{i:[0,3,7,4],f:.8},{i:[2,1,5,6],f:.87}];
+function boxFaces(P,b,light){const{x,y,z,w,h,d,c}=b;
+const v=[[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]]
+.map(p=>P(p[0],p[1],p[2]));
+return BOX_FACES.map(f=>({pts:f.i.map(i=>v[i]),depth:f.i.reduce((a,i)=>a+v[i].z,0)/4,
+col:tint(c,f.f,light)}))}
+function drawFaces(ctx,faces){faces.sort((a,b)=>a.depth-b.depth);
+for(const f of faces){ctx.beginPath();f.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ctx.closePath();ctx.fillStyle=f.col;ctx.fill();
+ctx.strokeStyle='rgba(20,16,10,.14)';ctx.lineWidth=1;ctx.stroke()}}
+function drawSphere(ctx,p,r,hex,light,hl){const base=tint(hex,1,light),dark=tint(hex,.45,light),lite=tint(hex,1.25,light);
+const gx=p.x+(hl?hl.x:-.35)*r,gy=p.y+(hl?hl.y:-.4)*r;
+const g=ctx.createRadialGradient(gx,gy,r*.1,p.x,p.y,r*1.05);
+g.addColorStop(0,lite);g.addColorStop(.45,base);g.addColorStop(1,dark);
+ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=g;ctx.fill();
+ctx.beginPath();ctx.arc(gx,gy,r*.16,0,7);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill()}
+function dragRotate(cv,st,onTap){let drag=null,moved=0;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};moved=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+moved+=Math.abs(dx)+Math.abs(dy);st.ry+=dx*.009;
+if(st.rx!==undefined)st.rx=clamp(st.rx+dy*.006,st.rxMin??.15,st.rxMax??1.25);
+if(st.ryMin!==undefined)st.ry=clamp(st.ry,st.ryMin,st.ryMax);
+drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointerup',e=>{drag=null;
+if(onTap&&moved<7){const r=cv.getBoundingClientRect();
+onTap((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height)}})}
+const playLoops=[];
+function playLoop(cv,draw){const o={cv,draw,on:false};playLoops.push(o);
+new IntersectionObserver(es=>{o.on=es[0].isIntersecting},{threshold:.04}).observe(cv);draw(0)}
+(function tick(t){for(const o of playLoops)if(o.on)o.draw(t||0);requestAnimationFrame(tick)})(0);
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- ① 3D 色彩房间 ---------- */
+(function(){const cv=$('#cvRoom'),ctx=cv.getContext('2d');
+const st={ry:-.42,rx:.46,ryMin:-1.05,ryMax:1.05,rxMin:.2,rxMax:.85};
+const parts={wall:{n:'墙面',c:'#E8DFC8'},sofa:{n:'沙发',c:'#C73E2C'},rug:{n:'地毯',c:'#2B4A7A'},
+cabinet:{n:'柜体',c:'#8C6A4A'},accent:{n:'挂画 / 靠枕',c:'#E9C43C'},floor:{n:'地板',c:'#B98D5E'}};
+let sel='sofa';
+const presets=[['奶油原木',{wall:'#EFE6D2',sofa:'#D9A05B',rug:'#A8B8A0',cabinet:'#8C6A4A',accent:'#C73E2C',floor:'#C4A075'}],
+['冷蓝极简',{wall:'#DCE6EE',sofa:'#2B4A7A',rug:'#8FA8BC',cabinet:'#3B3F45',accent:'#E8802B',floor:'#9AA0A4'}],
+['复古撞色',{wall:'#2F5D4E',sofa:'#E8802B',rug:'#7B2D3B',cabinet:'#5B3A29',accent:'#E9C43C',floor:'#7A5A3E'}],
+['莫兰迪灰',{wall:'#D8D2C4',sofa:'#9AA48E',rug:'#B8A99A',cabinet:'#7D7468',accent:'#A67C7C',floor:'#A99B88'}],
+['中国红',{wall:'#F3E9D2',sofa:'#A62B1F',rug:'#2B3A4A',cabinet:'#4A3226',accent:'#D9B44A',floor:'#8C6A4A'}],
+['深夜书房',{wall:'#26303C',sofa:'#7B5AA6',rug:'#1C1C1A',cabinet:'#3E2F23',accent:'#E9C43C',floor:'#5A4632'}]];
+function scene(){const P=parts;return[
+{x:-2.1,y:-1.25,z:-1.7,w:4.2,h:.14,d:3.5,c:P.floor.c},
+{x:-2.1,y:-1.25,z:-1.84,w:4.2,h:2.85,d:.14,c:P.wall.c},
+{x:-2.24,y:-1.25,z:-1.7,w:.14,h:2.85,d:3.5,c:tint(P.wall.c,.82)},
+{x:.75,y:.25,z:-1.68,w:1.05,h:1.15,d:.06,c:'#BFD9E8'},
+{x:.82,y:.32,z:-1.64,w:.91,h:1.01,d:.03,c:'#EAF4FA'},
+{x:-1.75,y:.35,z:-1.68,w:1.15,h:.85,d:.06,c:P.accent.c},
+{x:-1.63,y:.47,z:-1.64,w:.91,h:.61,d:.03,c:tint(P.accent.c,.62)},
+{x:-1.15,y:-1.09,z:-.15,w:2.3,h:.1,d:1.5,c:P.rug.c},
+{x:-1.55,y:-.82,z:-1.25,w:2.1,h:.42,d:.85,c:P.sofa.c},
+{x:-1.55,y:-.45,z:-1.32,w:2.1,h:.85,d:.28,c:tint(P.sofa.c,.9)},
+{x:-1.72,y:-.82,z:-1.3,w:.3,h:.72,d:.95,c:tint(P.sofa.c,.82)},
+{x:.38,y:-.82,z:-1.3,w:.3,h:.72,d:.95,c:tint(P.sofa.c,.82)},
+{x:-1.25,y:-.42,z:-1.02,w:.5,h:.5,d:.16,c:P.accent.c},
+{x:-.55,y:-.42,z:-1.02,w:.5,h:.5,d:.16,c:tint(P.wall.c,1.05)},
+{x:-.62,y:-.72,z:.28,w:1.25,h:.09,d:.62,c:P.cabinet.c},
+{x:-.55,y:-1.11,z:.34,w:.09,h:.4,d:.09,c:tint(P.cabinet.c,.7)},
+{x:.5,y:-1.11,z:.34,w:.09,h:.4,d:.09,c:tint(P.cabinet.c,.7)},
+{x:1.25,y:-1.11,z:-1.35,w:1.15,h:1.25,d:.5,c:P.cabinet.c},
+{x:1.34,y:-.35,z:-.84,w:.97,h:.06,d:.04,c:tint(P.cabinet.c,.65)},
+{x:1.34,y:.28,z:-.84,w:.97,h:.06,d:.04,c:tint(P.cabinet.c,.65)},
+{x:-1.95,y:-1.11,z:.75,w:.42,h:.5,d:.42,c:'#A65A3A'},
+{x:1.62,y:-1.11,z:.55,w:.08,h:1.5,d:.08,c:'#33302A'},
+{x:1.42,y:.38,z:.35,w:.48,h:.42,d:.48,c:'#F2C230'}]}
+function report(){const cols=Object.values(parts).map(p=>p.c);
+let warm=0,cool=0;for(const c of cols){const{h,s}=hueOf(c);if(s<12)continue;
+if(h<75||h>300)warm++;else cool++}
+$('#roomOut').innerHTML=swatches(cols)+`<p style="font-size:13.5px;color:var(--mut);margin:0">冷暖构成：暖色 ${warm} · 冷色 ${cool}。${warm>cool?'画面偏暖、亲近，适合客厅与餐饮；加一块冷色地毯或挂画能压住躁感。':cool>warm?'画面偏冷、安静，适合书房与卧室；用暖色靠枕或灯光提气。':'冷暖均衡，最耐看；靠明度差拉开层次即可。'} 点色条复制单色。</p>`}
+function syncParts(){$('#roomParts').innerHTML=Object.entries(parts).map(([k,p])=>
+`<button class="chip ${k===sel?'on':''}" data-part="${k}"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${p.c};margin-right:6px;vertical-align:-1px"></i>${p.n}</button>`).join('');
+document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{sel=b.dataset.part;
+$('#roomColor').value=parts[sel].c;$('#roomPartName').textContent='正在改：'+parts[sel].n;syncParts()});
+$('#roomPartName').textContent='正在改：'+parts[sel].n}
+$('#roomColor').addEventListener('input',e=>{parts[sel].c=e.target.value.toUpperCase();syncParts();report()});
+$('#roomPresets').innerHTML=presets.map((p,i)=>`<button class="chip" data-roompreset="${i}">${p[0]}</button>`).join('');
+document.querySelectorAll('[data-roompreset]').forEach(b=>b.onclick=()=>{
+const p=presets[+b.dataset.roompreset][1];for(const k in parts)parts[k].c=p[k];
+$('#roomColor').value=parts[sel].c;syncParts();report();toast('已套用「'+presets[+b.dataset.roompreset][0]+'」')});
+$('#roomCopy').onclick=()=>copy(Object.values(parts).map(p=>p.c).join(' '));
+$('#roomSave').onclick=()=>saveWork('3D房间配色',Object.values(parts).map(p=>p.c),
+Object.entries(parts).map(([k,p])=>p.n+' '+p.c).join('；'));
+dragRotate(cv,st);syncParts();report();
+playLoop(cv,()=>{ctx.clearRect(0,0,cv.width,cv.height);
+const P=projector(cv,st.rx,st.ry,150,26);
+let faces=[];for(const b of scene())faces=faces.concat(boxFaces(P,b));
+drawFaces(ctx,faces);
+const lp=P(-1.74,-.28,.96);drawSphere(ctx,lp,.34*lp.s,'#4E9A6B');
+const lp2=P(-1.55,-.05,.8);drawSphere(ctx,lp2,.24*lp2.s,'#3E7D55');
+const sun=P(1.27,.85,-1.6);ctx.beginPath();ctx.arc(sun.x,sun.y,.16*sun.s,0,7);
+ctx.fillStyle='#F2C230';ctx.fill()})})();
+
+/* ---------- ② 色彩地形图 ---------- */
+(function(){const cv=$('#cvTerrain'),ctx=cv.getContext('2d');
+const st={ry:.6,rx:.72,rxMin:.25,rxMax:1.25};
+const GW=56,GH=38;let grid=null,mode='原色',srcName='山水';
+function sample(drawFn){const c=document.createElement('canvas');c.width=GW;c.height=GH;
+const x=c.getContext('2d');drawFn(x,GW,GH);
+const d=x.getImageData(0,0,GW,GH).data;grid=[];
+let mn=1,mx=0,sum=0;
+for(let j=0;j<GH;j++){grid.push([]);for(let i=0;i<GW;i++){const k=(j*GW+i)*4;
+const r=d[k],g=d[k+1],b=d[k+2],lum=(.2126*r+.7152*g+.0722*b)/255;
+grid[j].push({h:lum,c:rgbHex2([r,g,b])});mn=Math.min(mn,lum);mx=Math.max(mx,lum);sum+=lum}}
+$('#terrInfo').textContent=`明度范围 ${Math.round(mn*100)}–${Math.round(mx*100)} · 平均 ${Math.round(sum/(GW*GH)*100)}。${mx-mn>.72?'明暗对比强，山势陡峭，画面有冲击力。':mx-mn>.42?'明暗层次适中，结构清晰。':'明度挤在一起，地形平缓——画面容易发灰，需要拉开明暗。'}`}
+const sources={'山水':(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);
+g.addColorStop(0,'#F6E7C8');g.addColorStop(.55,'#A8C4C8');g.addColorStop(1,'#2F5D4E');
+x.fillStyle=g;x.fillRect(0,0,w,h);
+x.fillStyle='#FFF3D6';x.beginPath();x.arc(w*.76,h*.24,h*.17,0,7);x.fill();
+const ridge=(base,amp,col,ph)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,h);
+for(let i=0;i<=w;i++)x.lineTo(i,base-Math.abs(Math.sin(i*.16+ph))*amp-Math.sin(i*.05+ph)*amp*.4);
+x.lineTo(w,h);x.fill()};
+ridge(h*.72,h*.3,'#5E8577',1);ridge(h*.88,h*.34,'#33523F',4);ridge(h*1.02,h*.3,'#1E3327',8)},
+'色环花':(x,w,h)=>{x.fillStyle='#191713';x.fillRect(0,0,w,h);
+for(let r=h*.52;r>2;r-=3){x.fillStyle=hslHex((r*14)%360,72,26+r/h*52);
+x.beginPath();x.arc(w/2,h/2,r,0,7);x.fill()}
+x.fillStyle='#FFF8E8';x.beginPath();x.arc(w/2,h/2,3.4,0,7);x.fill()},
+'静物':(x,w,h)=>{x.fillStyle='#241F18';x.fillRect(0,0,w,h);
+x.fillStyle='#4A3A28';x.fillRect(0,h*.68,w,h*.32);
+const fruit=(cx,cy,r,c)=>{const g=x.createRadialGradient(cx-r*.4,cy-r*.4,1,cx,cy,r);
+g.addColorStop(0,'#FFF6E0');g.addColorStop(.35,c);g.addColorStop(1,'#14100A');
+x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()};
+fruit(w*.36,h*.52,h*.26,'#C73E2C');fruit(w*.58,h*.46,h*.3,'#E9A23B');
+fruit(w*.76,h*.58,h*.2,'#7BA23F');x.fillStyle='#EDE4CE';
+x.fillRect(w*.12,h*.3,w*.1,h*.38)}};
+function loadSrc(name){srcName=name;sample(sources[name]);
+document.querySelectorAll('[data-terr]').forEach(b=>b.classList.toggle('on',b.dataset.terr===name))}
+$('#terrSrc').innerHTML=Object.keys(sources).map(n=>`<button class="chip" data-terr="${n}">${n}</button>`).join('');
+document.querySelectorAll('[data-terr]').forEach(b=>b.onclick=()=>loadSrc(b.dataset.terr));
+$('#terrMode').innerHTML=['原色','明度灰','高度色带'].map(m=>
+`<button class="chip ${m===mode?'on':''}" data-tmode="${m}">${m}</button>`).join('');
+document.querySelectorAll('[data-tmode]').forEach(b=>b.onclick=()=>{mode=b.dataset.tmode;
+document.querySelectorAll('[data-tmode]').forEach(x=>x.classList.toggle('on',x===b))});
+$('#terrAmp').addEventListener('input',e=>$('#terrAmpV').textContent=(e.target.value/100).toFixed(1)+'×');
+$('#terrUp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+const img=new Image();img.onload=()=>{sample((x,w,h)=>{const s=Math.max(w/img.width,h/img.height);
+x.drawImage(img,(w-img.width*s)/2,(h-img.height*s)/2,img.width*s,img.height*s)});
+document.querySelectorAll('[data-terr]').forEach(b=>b.classList.remove('on'));
+toast('已生成你的图片地形')};img.src=URL.createObjectURL(f)});
+const ramp=h=>h<.3?mixHex('#2B4A7A','#4E9A6B',h/.3):h<.62?mixHex('#4E9A6B','#E9C43C',(h-.3)/.32)
+:h<.85?mixHex('#E9C43C','#C73E2C',(h-.62)/.23):mixHex('#C73E2C','#FFF6E0',(h-.85)/.15);
+dragRotate(cv,st);loadSrc('山水');
+playLoop(cv,t=>{if(!grid)return;ctx.clearRect(0,0,cv.width,cv.height);
+if(!reducedMotion)st.ry+=.0016;
+const amp=$('#terrAmp').value/100*1.55,P=projector(cv,st.rx,st.ry,118,58);
+const quads=[];
+for(let j=0;j<GH-1;j++)for(let i=0;i<GW-1;i++){
+const cell=(ii,jj)=>{const g=grid[jj][ii];
+return{x:(ii/(GW-1)-.5)*4.4,y:(g.h-.42)*amp,z:(jj/(GH-1)-.5)*3,g}};
+const a=cell(i,j),b=cell(i+1,j),c=cell(i+1,j+1),d=cell(i,j+1);
+const pts=[a,b,c,d].map(p=>P(p.x,p.y,p.z));
+const hAvg=(a.g.h+b.g.h+c.g.h+d.g.h)/4;
+const slope=clamp(1-Math.abs(b.g.h-a.g.h)*2.4-Math.abs(d.g.h-a.g.h)*1.6,.42,1.12);
+let col=mode==='原色'?a.g.c:mode==='明度灰'?rgbHex2([hAvg*255,hAvg*255,hAvg*255]):ramp(hAvg);
+quads.push({pts,depth:pts.reduce((s,p)=>s+p.z,0)/4,col:tint(col,slope)})}
+drawFaces(ctx,quads)})})();
+
+/* ---------- ③ 光源色温实验室 ---------- */
+function kelvinRGB(k){const t=k/100;let r,g,b;
+r=t<=66?255:329.698727446*Math.pow(t-60,-.1332047592);
+g=t<=66?99.4708025861*Math.log(t)-161.1195681661:288.1221695283*Math.pow(t-60,-.0755148492);
+b=t>=66?255:t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;
+return[r,g,b].map(v=>clamp(v,0,255))}
+(function(){const cv=$('#cvLight'),ctx=cv.getContext('2d');
+const st={ry:-.3,rx:.4,ryMin:-.9,ryMax:.9,rxMin:.18,rxMax:.8};
+const objs=[{n:'苹果',c:'#C73E2C',x:-1.25,z:.15,r:.42},{n:'柠檬',c:'#E9C43C',x:-.35,z:.55,r:.34},
+{n:'青瓷瓶',c:'#5E8B8B',x:.45,z:-.25,r:.46},{n:'绿叶',c:'#4E9A6B',x:1.2,z:.3,r:.38},
+{n:'白方块',c:'#F4F2EA',x:.15,z:.75,r:.3,box:true},{n:'紫葡萄',c:'#7B5AA6',x:-.95,z:-.55,r:.36}];
+const presets=[['钨丝灯',2700],['黄昏',3200],['清晨',4500],['正午',6500],['阴天',7500],['蓝调时刻',9500]];
+$('#lightPresets').innerHTML=presets.map(p=>`<button class="chip" data-k="${p[1]}">${p[0]} ${p[1]}K</button>`).join('');
+function report(){const k=+$('#kelvin').value,light=kelvinRGB(k);
+$('#kelvinV').textContent=k+'K';$('#lightAngV').textContent=$('#lightAng').value+'°';
+document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+const desc=k<3200?'暖橙光：红黄被放大、蓝绿发灰，氛围亲密怀旧，食物与木质最讨喜。'
+:k<5000?'晨光微暖：色彩接近真实又带温度，静物与人像都友好。'
+:k<7000?'日光中性：固有色最可信，校色与产品图以此为准。'
+:'冷蓝光：蓝绿通透、红黄被压暗，画面清冷疏离，注意给暖色留一点面积。';
+$('#lightOut').innerHTML=`<p style="font-size:13.5px;color:var(--mut);margin:0 0 8px">${desc}</p>`+
+objs.map(o=>{const lit=tint(o.c,1,light);return`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:3px 0">
+<span style="width:52px">${o.n}</span><i style="flex:1;height:16px;border-radius:5px;background:${o.c}"></i>
+<span>→</span><i style="flex:1;height:16px;border-radius:5px;background:${lit};cursor:pointer" onclick="copy('${lit}')" title="${lit}"></i>
+<b style="font-family:Georgia,serif">${lit}</b></div>`}).join('')}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('#kelvin').value=b.dataset.k;report()});
+['kelvin','lightAng'].forEach(id=>$('#'+id).addEventListener('input',report));
+dragRotate(cv,st);report();
+playLoop(cv,()=>{ctx.clearRect(0,0,cv.width,cv.height);
+const light=kelvinRGB(+$('#kelvin').value),ang=+$('#lightAng').value*Math.PI/180;
+const P=projector(cv,st.rx,st.ry,150,30);
+let faces=[];
+faces=faces.concat(boxFaces(P,{x:-2.2,y:-1.15,z:-1.5,w:4.4,h:2.9,d:.12,c:'#E8DFC8'},light));
+faces=faces.concat(boxFaces(P,{x:-2.2,y:-1.28,z:-1.4,w:4.4,h:.14,d:3.1,c:'#8C6A4A'},light));
+faces=faces.concat(boxFaces(P,{x:-1.7,y:-1.14,z:-.95,w:3.4,h:.05,d:2,c:'#D8CBB0'},light));
+const items=objs.map(o=>{const p=P(o.x,-1.09+o.r,o.z);return{o,p}});
+for(const{o,p}of items){if(o.box)faces=faces.concat(boxFaces(P,
+{x:o.x-o.r,y:-1.09,z:o.z-o.r,w:o.r*2,h:o.r*2,d:o.r*2,c:o.c},light))}
+drawFaces(ctx,faces);
+const sorted=items.filter(i=>!i.o.box).sort((a,b)=>a.p.z-b.p.z);
+for(const{o,p}of sorted){
+ctx.beginPath();ctx.ellipse(p.x+Math.sin(ang)*46,p.y+o.r*p.s*.92,o.r*p.s*1.05,o.r*p.s*.3,0,0,7);
+ctx.fillStyle='rgba(20,14,8,.28)';ctx.fill();
+drawSphere(ctx,p,o.r*p.s,o.c,light,{x:Math.sin(ang)*.55,y:-.42});
+ctx.fillStyle='rgba(25,23,19,.75)';ctx.font='600 19px "PingFang SC","Microsoft YaHei",sans-serif';
+ctx.textAlign='center';ctx.fillText(o.n,p.x,p.y+o.r*p.s+26)}
+const lp=P(Math.sin(ang)*2.6,1.55,1.2);
+const g=ctx.createRadialGradient(lp.x,lp.y,4,lp.x,lp.y,90);
+g.addColorStop(0,rgbHex2(light));g.addColorStop(1,'rgba(255,240,200,0)');
+ctx.beginPath();ctx.arc(lp.x,lp.y,90,0,7);ctx.fillStyle=g;ctx.fill();
+ctx.beginPath();ctx.arc(lp.x,lp.y,17,0,7);ctx.fillStyle=rgbHex2(light);ctx.fill();
+ctx.strokeStyle='rgba(25,23,19,.35)';ctx.stroke()})})();
+
+/* ---------- ④ 色盲模拟 ---------- */
+(function(){const cv=$('#cvBlind'),ctx=cv.getContext('2d');
+const st={ry:-.35,rx:.42,ryMin:-1,ryMax:1,rxMin:.18,rxMax:.85};
+const MAT={'正常视觉':null,
+'红盲 Protanopia':[.567,.433,0,.558,.442,0,0,.242,.758],
+'绿盲 Deuteranopia':[.625,.375,0,.7,.3,0,0,.3,.7],
+'蓝盲 Tritanopia':[.95,.05,0,0,.433,.567,0,.475,.525],
+'全色盲':null};
+let mode='正常视觉';
+function sim(hex){if(mode==='正常视觉')return hex;
+const[r,g,b]=hexRgb(hex);
+if(mode==='全色盲'){const y=.299*r+.587*g+.114*b;return rgbHex2([y,y,y])}
+const m=MAT[mode];return rgbHex2([m[0]*r+m[1]*g+m[2]*b,m[3]*r+m[4]*g+m[5]*b,m[6]*r+m[7]*g+m[8]*b])}
+const objs=[{n:'红苹果',c:'#D93A2B',x:-1.35,z:.25,r:.4},{n:'橙子',c:'#E8802B',x:-.55,z:.6,r:.36},
+{n:'绿叶球',c:'#4E9A6B',x:.3,z:.35,r:.4},{n:'蓝瓷瓶',c:'#2B4A7A',x:1.1,z:-.1,r:.44},
+{n:'黄柠檬',c:'#E9C43C',x:.95,z:.75,r:.3},{n:'紫葡萄',c:'#7B5AA6',x:-1,z:-.5,r:.36}];
+function report(){const cols=objs.map(o=>sim(o.c));
+const red=hexRgb(cols[0]),grn=hexRgb(cols[2]);
+const dist=Math.round(Math.sqrt(red.reduce((a,v,i)=>a+(v-grn[i])**2,0)));
+const tip=mode==='正常视觉'?'红绿对比鲜明。但全球约 8% 男性有红绿色觉缺陷，点上面的按钮看看他们眼中的画面。'
+:mode==='全色盲'?'只剩明度：这时图形轮廓、明暗差与文字标签才是信息通道。'
+:`红苹果与绿叶球的色差只剩 ${dist}（正常约 190）。${dist<70?'两者几乎分不开——重要信息别只靠红绿区分，要加图标、形状或明度差。':'仍可分辨，但色相关系已被改写，检查你的配色是否还成立。'}`;
+$('#blindOut').innerHTML=swatches(cols)+
+`<p style="font-size:12.5px;color:var(--mut);margin:0">${objs.map((o,i)=>o.n+' '+cols[i]).join(' · ')}</p>
+<p style="font-size:13.5px;margin:8px 0 0">${tip}</p>`}
+$('#blindModes').innerHTML=Object.keys(MAT).map(m=>
+`<button class="chip ${m===mode?'on':''}" data-blind="${m}">${m}</button>`).join('');
+document.querySelectorAll('[data-blind]').forEach(b=>b.onclick=()=>{mode=b.dataset.blind;
+document.querySelectorAll('[data-blind]').forEach(x=>x.classList.toggle('on',x===b));report()});
+dragRotate(cv,st);report();
+playLoop(cv,()=>{ctx.clearRect(0,0,cv.width,cv.height);
+const P=projector(cv,st.rx,st.ry,148,34);let faces=[];
+faces=faces.concat(boxFaces(P,{x:-2.2,y:-1.15,z:-1.5,w:4.4,h:2.9,d:.12,c:sim('#E8DFC8')}));
+faces=faces.concat(boxFaces(P,{x:-2.2,y:-1.28,z:-1.4,w:4.4,h:.14,d:3.1,c:sim('#8C6A4A')}));
+for(let i=0;i<7;i++){const a=Math.PI*(i/6),hx=Math.cos(a)*1.55,hy=Math.sin(a)*1.15-.15;
+faces=faces.concat(boxFaces(P,{x:hx-.14,y:hy,z:-1.28,w:.28,h:.28,d:.1,
+c:sim(hslHex(i*50,75,52))}))}
+faces=faces.concat(boxFaces(P,{x:1.62,y:-1.14,z:-.75,w:.16,h:1.7,d:.16,c:sim('#33302A')}));
+faces=faces.concat(boxFaces(P,{x:1.48,y:.28,z:-.85,w:.44,h:1.05,d:.36,c:sim('#22201C')}));
+drawFaces(ctx,faces);
+const items=objs.map(o=>({o,p:P(o.x,-1.14+o.r,o.z)})).sort((a,b)=>a.p.z-b.p.z);
+for(const{o,p}of items){drawSphere(ctx,p,o.r*p.s,sim(o.c));
+ctx.fillStyle='rgba(25,23,19,.8)';ctx.font='600 19px "PingFang SC","Microsoft YaHei",sans-serif';
+ctx.textAlign='center';ctx.fillText(o.n,p.x,p.y+o.r*p.s+26)}
+[['#D93A2B',1.06],['#E9C43C',.72],['#2E9E5B',.38]].forEach(([c,y])=>{
+const p=P(1.7,y,-.46);drawSphere(ctx,p,.13*p.s,sim(c))})})})();
+
+/* ---------- ⑤ 孟塞尔色树 ---------- */
+(function(){const cv=$('#cvMunsell'),ctx=cv.getContext('2d');
+const st={ry:.5,rx:.38,rxMin:.05,rxMax:1.1};
+let zoom=132,zoomT=132,spin=!reducedMotion,picked=null,projPts=[];
+const HN=['R','YR','Y','GY','G','BG','B','PB','P','RP'];
+const pts=[];
+for(let hi=0;hi<20;hi++)for(let v=1;v<=9;v++){
+const maxC=Math.round(2+Math.sin(v/10*Math.PI)*3);
+for(let ci=1;ci<=maxC;ci++){const h=hi*18,ang=h*Math.PI/180,rad=ci*.34;
+pts.push({x:Math.cos(ang)*rad,y:(v-5)*.34,z:Math.sin(ang)*rad,h,v,c:ci*2,
+hex:hslHex(h,clamp(16+ci*17,0,92),8+v*8.6)})}}
+$('#munSlice').addEventListener('input',e=>{
+$('#munSliceV').textContent=+e.target.value===0?'全部':'V'+e.target.value});
+$('#munSpin').onclick=e=>{spin=!spin;e.target.textContent=spin?'暂停旋转':'继续旋转'};
+$('#munFly').onclick=e=>{zoomT=zoomT>160?132:235;
+e.target.textContent=zoomT>160?'拉远全景':'飞入色树'};
+dragRotate(cv,st,(mx,my)=>{let best=null,bd=1e9;
+for(const q of projPts){const d=(q.p.x-mx)**2+(q.p.y-my)**2;if(d<bd){bd=d;best=q}}
+if(best&&bd<1600){picked=best.pt;const{h,s,l}=hueOf(picked.hex);
+setAccent(Math.round(h),Math.round(s),Math.round(l),'孟塞尔 '+picked.hex);
+syncTools();if(window._cubeFaces)window._cubeFaces();
+const notation=(picked.h%36===0?5:2.5)+HN[Math.floor(picked.h/36)%10]+' '+picked.v+'/'+picked.c;
+$('#munOut').innerHTML=`<b style="color:${picked.hex}">●</b> ${notation} · ${picked.hex}（已设为全站强调色）`;
+copy(picked.hex)}});
+playLoop(cv,()=>{ctx.clearRect(0,0,cv.width,cv.height);
+if(spin)st.ry+=.004;zoom+=(zoomT-zoom)*.06;
+const slice=+$('#munSlice').value,P=projector(cv,st.rx,st.ry,zoom,6);
+const top=P(0,1.85,0),bot=P(0,-1.85,0);
+ctx.strokeStyle='rgba(246,243,236,.4)';ctx.lineWidth=2;
+ctx.beginPath();ctx.moveTo(bot.x,bot.y);ctx.lineTo(top.x,top.y);ctx.stroke();
+ctx.fillStyle='rgba(246,243,236,.75)';ctx.font='17px Georgia';ctx.textAlign='left';
+for(let v=1;v<=9;v++){const p=P(0,(v-5)*.34,0);ctx.fillText('V'+v,p.x+10,p.y+5)}
+ctx.textAlign='center';ctx.fillText('WHITE · V10',top.x,top.y-14);
+ctx.fillText('BLACK · V0',bot.x,bot.y+26);
+projPts=pts.filter(p=>!slice||p.v===slice)
+.map(pt=>({pt,p:P(pt.x,pt.y,pt.z)})).sort((a,b)=>a.p.z-b.p.z);
+for(const{pt,p}of projPts){const r=Math.max(3,.085*p.s);
+ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fillStyle=pt.hex;
+ctx.globalAlpha=.62+clamp(p.z,-1.6,1.6)*.22;ctx.fill();ctx.globalAlpha=1;
+if(picked===pt){ctx.beginPath();ctx.arc(p.x,p.y,r+6,0,7);
+ctx.strokeStyle='#FFF6E0';ctx.lineWidth=3;ctx.stroke()}}})})();
+
+/* ---------- ⑥ 配色过山车 ---------- */
+(function(){const cv=$('#cvCoaster'),ctx=cv.getContext('2d');
+const st={ry:.4,rx:.52,rxMin:.2,rxMax:1.1};
+let offset=0,running=!reducedMotion,pickedHue=8,ballProj=[];
+const N=160,track=[];
+for(let i=0;i<N;i++){const t=i/N*Math.PI*2,r=1.72+Math.sin(t*3)*.26;
+track.push({x:Math.cos(t)*r,y:Math.sin(t*2)*.52+Math.sin(t*5)*.2,z:Math.sin(t)*r,t})}
+function paletteFrom(h){return[-40,-18,0,150,180].map((off,i)=>
+hslHex((h+off+360)%360,[62,70,78,58,66][i],[70,54,48,42,30][i]))}
+function report(){const cols=paletteFrom(pickedHue);
+$('#coaOut').innerHTML=swatches(cols)+
+`<p style="font-size:13.5px;color:var(--mut);margin:0">主色 H${Math.round(pickedHue)}° ${cols[2]} · 邻近色打底 + 分裂互补点缀。点色条复制，或存入作品。</p>`}
+function pick(h){pickedHue=((h%360)+360)%360;const cols=paletteFrom(pickedHue);
+setAccent(Math.round(pickedHue),78,48,'过山车 '+cols[2]);syncTools();
+if(window._cubeFaces)window._cubeFaces();report();toast('取到主色 '+cols[2])}
+$('#coaBrake').onclick=()=>{running=false;
+let front=ballProj[0];for(const b of ballProj)if(b.p.z>(front?front.p.z:-9))front=b;
+if(front)pick(front.hue)};
+$('#coaGo').onclick=()=>{running=true;toast('发车！')};
+$('#coaSpeed').addEventListener('input',e=>$('#coaSpeedV').textContent=e.target.value);
+$('#coaSave').onclick=()=>saveWork('过山车配色 H'+Math.round(pickedHue)+'°',
+paletteFrom(pickedHue),'邻近 + 分裂互补');
+dragRotate(cv,st,(mx,my)=>{let best=null,bd=1e9;
+for(const b of ballProj){const d=(b.p.x-mx)**2+(b.p.y-my)**2;if(d<bd){bd=d;best=b}}
+if(best&&bd<2600){running=false;pick(best.hue)}});
+report();
+playLoop(cv,()=>{ctx.clearRect(0,0,cv.width,cv.height);
+if(running)offset+=+$('#coaSpeed').value/100*.011;
+const P=projector(cv,st.rx,st.ry,142,16);
+const proj=track.map(p=>({...p,p:P(p.x,p.y,p.z)}));
+const segs=proj.map((a,i)=>({a,b:proj[(i+1)%N]})).sort((x,y)=>x.a.p.z-y.a.p.z);
+for(let i=0;i<N;i+=8){const a=proj[i],g=P(a.x,-1.35,a.z);
+ctx.strokeStyle='rgba(246,243,236,.28)';ctx.lineWidth=3;
+ctx.beginPath();ctx.moveTo(a.p.x,a.p.y);ctx.lineTo(g.x,g.y);ctx.stroke()}
+for(const{a,b}of segs){ctx.strokeStyle=hslHex(a.t*180/Math.PI,55,58);
+ctx.lineWidth=5;ctx.lineCap='round';
+ctx.beginPath();ctx.moveTo(a.p.x,a.p.y);ctx.lineTo(b.p.x,b.p.y);ctx.stroke()}
+ballProj=[];
+for(let i=0;i<12;i++){const pos=((offset+i/12)%1+1)%1,idx=pos*N,i0=Math.floor(idx)%N,i1=(i0+1)%N,f=idx%1;
+const A=track[i0],B=track[i1];
+const x=A.x+(B.x-A.x)*f,y=A.y+(B.y-A.y)*f+.17,z=A.z+(B.z-A.z)*f;
+const hue=i*30;ballProj.push({hue,p:P(x,y,z)})}
+ballProj.sort((a,b)=>a.p.z-b.p.z);
+for(const b of ballProj){const r=.155*b.p.s;
+ctx.beginPath();ctx.ellipse(b.p.x,b.p.y+r*.95,r*.9,r*.28,0,0,7);
+ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();
+drawSphere(ctx,b.p,r,hslHex(b.hue,78,52));
+if(Math.abs(((b.hue-pickedHue)%360+360)%360)<1&&!running){
+ctx.beginPath();ctx.arc(b.p.x,b.p.y,r+7,0,7);
+ctx.strokeStyle='#FFF6E0';ctx.lineWidth=3;ctx.stroke()}}
+ctx.fillStyle='rgba(246,243,236,.8)';ctx.font='17px Georgia';ctx.textAlign='center';
+ctx.fillText(running?'ROLLING · 点任意色球取色':'STOPPED · 已取色',cv.width/2,34)})})();
+
+/* ---------- 灯箱 / 导航高亮 / 初始化 ---------- */
+document.addEventListener('click',e=>{const im=e.target.closest('.gal img,.zoom');
+if(im){$('#light img').src=im.src;$('#light').style.display='grid'}});
+$('#light').onclick=()=>$('#light').style.display='none';
+/* 流动目录引擎：滚动到哪，目录就跟到哪（当前章 / 本章进度 / 全站进度 / 色相） */
+const secs=[...document.querySelectorAll('.hero,section')];
+const _navA=[...document.querySelectorAll('#nav a')],_railA=[...document.querySelectorAll('.railA')];
+let _cur=-1,_tick=false;
+function flow(){_tick=false;
+const probe=innerHeight*.38;let idx=0,frac=0;
+secs.forEach((s,i)=>{const r=s.getBoundingClientRect();
+if(r.top<=probe){idx=i;frac=Math.min(1,Math.max(0,(probe-r.top)/Math.max(1,r.height)))}});
+const max=document.documentElement.scrollHeight-innerHeight;
+const p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+document.documentElement.style.setProperty('--fh',(Math.round(p*320)+8)%360);
+$('#flowFill').style.width=(p*100).toFixed(2)+'%';
+$('#flowPct').textContent=Math.round(p*100)+'%';
+$('#railFill').style.height=((p>.995?1:Math.min(1,(idx+frac)/Math.max(1,secs.length-1)))*100).toFixed(2)+'%';
+_navA.forEach((a,i)=>{a.classList.toggle('done',i<idx);
+a.style.setProperty('--p',(i<idx?100:i===idx?frac*100:0).toFixed(1)+'%')});
+if(idx!==_cur){_cur=idx;const n=window.CL.NAV[idx];
+if(n){$('#flowNum').textContent=n.num;$('#flowName').textContent=n.cn}
+_navA.forEach((a,i)=>{a.classList.toggle('on',i===idx);
+if(i===idx)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+_railA.forEach((a,i)=>{a.classList.toggle('on',i===idx);a.classList.toggle('done',i<idx);
+if(i===idx)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}}
+addEventListener('scroll',()=>{if(!_tick){_tick=true;requestAnimationFrame(flow)}},{passive:true});
+addEventListener('resize',flow);
+flow();
+setAccent(8,62,48,'朱红');syncTools();psyShow(0);newTgt();
+updSpot();updPig();updGr();updMix();renderQuest();renderWorks();updCt();renderReport();
+</script></body></html>
