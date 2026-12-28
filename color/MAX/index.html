@@ -147,7 +147,7 @@ canvas.play:active{cursor:grabbing}
 canvas.play.dark{background:radial-gradient(120% 100% at 50% 0%,#2a251c,#14110c 70%);border-color:#3a3428}
 @media(max-width:900px){.tool.wide{grid-column:span 1}}
 @media(max-width:860px){.hero{grid-template-columns:1fr;min-height:auto;padding-top:110px}.master{grid-template-columns:1fr}.panel{padding:22px}}
-</style></head><body>
+</style><style>@media (max-width:820px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}</style></head><body>
 <header class="top"><div class="topin"><div class="logo">CHROMA<b>·</b>LAB <span style="color:var(--acc)">MAX</span></div>
 <span style="flex:1"></span>
 <div class="flowNow" title="当前章节，随页面滚动实时更新"><span class="flowLab">正在读</span><b id="flowNum">01</b><span id="flowName">首页</span><i id="flowPct">0%</i></div>
@@ -556,7 +556,7 @@ H+=`<section id="practice">${head('05','色彩表现与实践','COLOR PRACTICE',
 <p><button class="btn" id="gNew">换一个目标</button> <b id="gScore" style="font-size:22px"></b></p></div>
 <div class="bigsw" id="gMine" style="height:100%;min-height:200px">你的颜色</div></div></div>
 <h3 class="serif" style="font-size:24px">教学视频 · 6 段</h3>
-<div class="vidgrid">${(M.video||[]).filter(x=>x.k==='video').map((v,i)=>`<div><video controls preload="none" playsinline poster="${mp(v.p).replace(/\.mp4$/,'.jpg')}" src="${mp(v.p)}"></video><p style="color:var(--mut);font-size:13px">教学视频 ${i+1} · ${esc((v.s||'').split('/')[0])}</p></div>`).join('')}</div></section>`;
+<div class="vidgrid">${(M.video||[]).filter(x=>x.k==='video').map((v,i)=>`<div><video controls preload="none" playsinline poster="${mp(v.p).replace(/\.mp4$/,'.webp')}" src="${mp(v.p)}"></video><p style="color:var(--mut);font-size:13px">教学视频 ${i+1} · ${esc((v.s||'').split('/')[0])}</p></div>`).join('')}</div></section>`;
 /* 06 大师 */
 H+=`<section id="masters">${head('06','大师作品赏析','MASTER GALLERY','5 位艺术家 × 10 幅代表作：原图、色板占比、冷暖、明度纯度与构成解析。点图放大，点色块复制。')}
 ${D.MASTERS.map(m=>`<div class="master"><div><div class="kicker">${esc(m.en)} · ${esc(m.years)} · ${esc(m.school)}</div>
@@ -918,7 +918,7 @@ download('色彩分析报告.html',`<!DOCTYPE html><html lang="zh-CN"><head><met
 <style>body{font-family:serif;max-width:760px;margin:60px auto;padding:0 24px;color:#191713}.sw{display:flex;height:90px}.sw i{flex:1}</style></head>
 <body><h1>色彩分析报告</h1><div class="sw">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
 <p>主色 ${cols[2]} · 规则 ${rule}</p><p>${cols.join(' · ')}</p><p>${esc($('#repNote').value)}</p>
-<p>对白对比度 ${contrast(cols[2],'#FFFFFF')} · 对黑对比度 ${contrast(cols[2],'#000000')}</p></body></html>`,'text/html')};
+<p>对白对比度 ${contrast(cols[2],'#FFFFFF')} · 对黑对比度 ${contrast(cols[2],'#000000')}</p><script>new MutationObserver(()=>{document.querySelectorAll('img:not([loading])').forEach((im,i)=>{im.loading=i<2?'eager':'lazy';im.decoding='async'})}).observe(document.documentElement,{childList:true,subtree:true})</script></body></html>`,'text/html')};
 $('#repTxt').onclick=()=>download('色板.txt',palette().join('\n'));
 $('#repCss').onclick=()=>download('colors.css',':root{\n'+palette().map((c,i)=>`  --color-${i+1}: ${c};`).join('\n')+'\n}\n');
 /* ---------- 16 3D 游乐场：共享 3D 工具 ---------- */
