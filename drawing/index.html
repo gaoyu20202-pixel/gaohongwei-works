@@ -730,7 +730,7 @@ footer{padding:28px 0 36px;border-top:1px solid var(--line)}
   .filters button{flex:1 1 42%}
 }
 </style>
-</head>
+<style>@media (max-width:820px){*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}</style></head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -772,7 +772,7 @@ footer{padding:28px 0 36px;border-top:1px solid var(--line)}
   </div>
   <figure class="hero-fig" style="margin:0">
     <div class="hero-stage" id="heroStage">
-      <img src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="石膏头像素描范画，强光下明暗分明的胡须老人像">
+      <img src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp" alt="石膏头像素描范画，强光下明暗分明的胡须老人像">
       <div class="hero-note">第四步 · 石膏像解剖</div>
       <div class="hero-hintchip">点红点 · 找齐 5 个调子</div>
     </div>
@@ -1064,8 +1064,8 @@ footer{padding:28px 0 36px;border-top:1px solid var(--line)}
 <div class="gridtones">
     <div>
       <div class="compare" id="cmp">
-        <img id="cmpBase" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="临摹对比原作">
-        <img class="top" id="cmpTop" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg" alt="">
+        <img id="cmpBase" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp" alt="临摹对比原作">
+        <img class="top" id="cmpTop" src="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp" alt="">
         <span class="tag l" id="cmpTagL">五调子归纳</span><span class="tag r">原作</span>
         <div class="divider" id="cmpDiv"></div><div class="knob" id="cmpKnob">⇔</div>
       </div>
@@ -1378,7 +1378,7 @@ var CATS=[
 ];
 var PLATES=[];
 CATS.forEach(function(c){c.files.forEach(function(f,i){
-  PLATES.push({src:"assets/"+({pencils:"画笔介绍",basics:"素描基础介绍",still:"素描静物教学","still-works":"素描静物教学/素描静物作品展示",portrait:"素描人像教学","portrait-works":"素描人像教学/素描人像作品展示",plaster:"素描石膏教学"}[c.id]||c.id)+"/"+f+".jpg",cat:c.name,group:c.group,works:!!c.works,n:i+1,total:c.files.length,idx:PLATES.length})})});
+  PLATES.push({src:"assets/"+({pencils:"画笔介绍",basics:"素描基础介绍",still:"素描静物教学","still-works":"素描静物教学/素描静物作品展示",portrait:"素描人像教学","portrait-works":"素描人像教学/素描人像作品展示",plaster:"素描石膏教学"}[c.id]||c.id)+"/"+f+".webp",cat:c.name,group:c.group,works:!!c.works,n:i+1,total:c.files.length,idx:PLATES.length})})});
 var FILTERS=[
  {id:"all",name:"全部",test:function(){return true}},
  {id:"pencils",name:"① 认识工具",test:function(p){return p.group==="pencils"}},
@@ -1398,11 +1398,11 @@ var KNOW={
 
 /* hero: five learning steps */
 var PATH=[
- {g:"pencils",to:"step1",t:"第一步 · 认识工具",d:"每支笔能黑到什么程度",img:"assets/画笔介绍/166463201e90514cb84b45af8e510073.jpg"},
- {g:"basics",to:"step2",t:"第二步 · 几何体",d:"球方柱锥，先把形体和光搞懂",img:"assets/素描基础介绍/16d470ea05aa066499e4b0893a570b3d.jpg"},
- {g:"still",to:"step3",t:"第三步 · 素描静物",d:"构图、透视和质感",img:"assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg"},
- {g:"plaster",to:"step4",t:"第四步 · 素描石膏",d:"白色形体，专练五调子",img:"assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg"},
- {g:"portrait",to:"step5",t:"第五步 · 素描人像",d:"三庭五眼、骨点与神态",img:"assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.jpg"}
+ {g:"pencils",to:"step1",t:"第一步 · 认识工具",d:"每支笔能黑到什么程度",img:"assets/画笔介绍/166463201e90514cb84b45af8e510073.webp"},
+ {g:"basics",to:"step2",t:"第二步 · 几何体",d:"球方柱锥，先把形体和光搞懂",img:"assets/素描基础介绍/16d470ea05aa066499e4b0893a570b3d.webp"},
+ {g:"still",to:"step3",t:"第三步 · 素描静物",d:"构图、透视和质感",img:"assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.webp"},
+ {g:"plaster",to:"step4",t:"第四步 · 素描石膏",d:"白色形体，专练五调子",img:"assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.webp"},
+ {g:"portrait",to:"step5",t:"第五步 · 素描人像",d:"三庭五眼、骨点与神态",img:"assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.webp"}
 ];
 $("chapList").innerHTML=PATH.map(function(p){
   var n=PLATES.filter(function(x){return x.group===p.g}).length;
@@ -1791,16 +1791,16 @@ function drawTones(){
 $("toneBar").addEventListener("click",function(e){var b=e.target.closest("button");if(b){toneSel=+b.dataset.i;drawTones()}});
 $("contrast").addEventListener("input",drawTones);drawTones();
 
-var analysisSrc="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg",cmpLevel="5";
+var analysisSrc="assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp",cmpLevel="5";
 function applyCmpFilter(){
   $("cmpTop").style.filter="grayscale(1) contrast(1.1) url(#post"+cmpLevel+")";
   $("cmpTagL").textContent={2:"黑白 2 阶 · 只剩明暗",3:"三大面 · 亮灰暗",5:"五调子归纳"}[cmpLevel];
 }
 segWire($("levelSeg"),function(b){cmpLevel=b.dataset.l;applyCmpFilter()});
-var CMP_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg","assets/素描石膏教学/4ae146f480652858698b4bed39d989dd.jpg",
- "assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg","assets/素描石膏教学/2ff42cce7ce2e5b3296411e1faf7abc3.jpg",
- "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.jpg","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.jpg",
- "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg"];
+var CMP_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp","assets/素描石膏教学/4ae146f480652858698b4bed39d989dd.webp",
+ "assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.webp","assets/素描石膏教学/2ff42cce7ce2e5b3296411e1faf7abc3.webp",
+ "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.webp","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.webp",
+ "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.webp"];
 function renderCmpThumbs(){
   $("cmpThumbs").innerHTML=CMP_IMGS.map(function(s){
     return '<button type="button" data-s="'+s+'" aria-pressed="'+(s===analysisSrc)+'" aria-label="换一张范画分析"><img loading="lazy" src="'+s+'" alt=""></button>'}).join("");
@@ -2156,9 +2156,9 @@ function updatePadStats(){
 drawGuide();updatePadStats();
 
 /* reference underlay */
-var REF_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.jpg","assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.jpg",
- "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.jpg","assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.jpg",
- "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.jpg","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.jpg"];
+var REF_IMGS=["assets/素描石膏教学/508a93e219630173812c2de2ccd2dba9.webp","assets/素描石膏教学/139834ff13054a998202a9db299dbd4b.webp",
+ "assets/素描静物教学/6c726bfa14a8af605d2864e45e4d3c4a.webp","assets/素描人像教学/1adac837bb62c430c8a3a3c9fd1d242d.webp",
+ "assets/素描静物教学/素描静物作品展示/4e62f9db37d54b4fd179e4609e2fd568.webp","assets/素描人像教学/素描人像作品展示/9586d0939545d718ecc344d3404dc624.webp"];
 function renderRefThumbs(active){
   $("refThumbs").innerHTML=REF_IMGS.map(function(s){
     return '<button type="button" data-s="'+s+'" aria-pressed="'+(s===active)+'" aria-label="垫这张范画"><img loading="lazy" src="'+s+'" alt=""></button>'}).join("")+
@@ -3110,5 +3110,5 @@ function quizEnd(){
 }
 quizHome();
 </script>
-</body>
+<script>new MutationObserver(()=>{document.querySelectorAll('img:not([loading])').forEach((im,i)=>{im.loading=i<2?'eager':'lazy';im.decoding='async'})}).observe(document.documentElement,{childList:true,subtree:true})</script></body>
 </html>
